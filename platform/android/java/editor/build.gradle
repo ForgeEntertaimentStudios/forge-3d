@@ -135,6 +135,10 @@ android {
             applicationIdSuffix ".forge3d_debug"
             manifestPlaceholders += [editorBuildSuffix: " (debug)"]
             signingConfig signingConfigs.debug
+            debuggable true
+            minifyEnabled false
+            shrinkResources false
+            zipAlignEnabled false
         }
 
         release {
@@ -149,6 +153,11 @@ android {
                 applicationIdSuffix ".forge3d_release"
                 manifestPlaceholders += [editorBuildSuffix: " (release)"]
             }
+            debuggable false
+            minifyEnabled true
+            shrinkResources true
+            zipAlignEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
 
@@ -167,9 +176,7 @@ android {
             dimension "android_distribution"
             missingDimensionStrategy 'products', 'editor'
             ndk {
-                if (!detectedAbis.isEmpty()) {
-                    abiFilters += detectedAbis
-                }
+                abiFilters "arm64-v8a"
             }
         }
         horizonos {
