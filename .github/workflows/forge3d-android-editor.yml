@@ -20,7 +20,7 @@ env:
     swappy=yes
     arch=arm64
     production=yes
-    store_release=yes
+    store_release=no
 
 jobs:
   build-android-editor:
