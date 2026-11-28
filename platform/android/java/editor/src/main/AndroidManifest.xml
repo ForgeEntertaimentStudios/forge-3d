@@ -48,7 +48,7 @@
         android:icon="@mipmap/themed_icon"
         android:label="${editorAppName}${editorBuildSuffix}"
         android:requestLegacyExternalStorage="true"
-        android:theme="@style/GodotEditorSplashScreenTheme"
+        android:theme="@style/ForgeEditorSplashScreenTheme"
         tools:ignore="GoogleAppIndexingWarning">
         <profileable
             android:shell="true"
@@ -113,7 +113,7 @@
             android:process=":GodotGame"
             android:taskAffinity=":game"
             android:autoRemoveFromRecents="true"
-            android:theme="@style/GodotGameTheme"
+            android:theme="@style/ForgeGameTheme"
             android:supportsPictureInPicture="true"
             android:screenOrientation="userLandscape">
             <layout
@@ -126,7 +126,7 @@
             android:exported="false"
             android:icon="@mipmap/ic_play_window"
             android:label="@string/godot_game_activity_name"
-            android:theme="@style/GodotEmbeddedGameTheme"
+            android:theme="@style/ForgeEmbeddedGameTheme"
             android:taskAffinity=":embed"
             android:excludeFromRecents="true"
             android:launchMode="singleTask"

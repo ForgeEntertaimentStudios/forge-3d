@@ -74,11 +74,11 @@ android {
     buildToolsVersion versions.buildTools
     ndkVersion versions.ndkVersion
 
-    namespace = "org.godotengine.editor"
+    namespace = "com.forge3d.editor"
 
     defaultConfig {
-        // The 'applicationId' suffix allows to install Godot 3.x(v3) and 4.x(v4) on the same device
-        applicationId "org.godotengine.editor.v4"
+        // The 'applicationId' suffix allows to install Forge 3D alongside other editors
+        applicationId "com.forge3d.editor"
         versionCode generateVersionCode()
         versionName generateVersionName()
         minSdkVersion versions.minSdk
@@ -86,7 +86,7 @@ android {
 
         missingDimensionStrategy 'products', 'editor'
         manifestPlaceholders += [
-            editorAppName: "Godot Engine 4",
+            editorAppName: "Forge 3D",
             editorBuildSuffix: ""
         ]
 
@@ -132,7 +132,7 @@ android {
 
     buildTypes {
         debug {
-            applicationIdSuffix ".debug"
+            applicationIdSuffix ".forge3d_debug"
             manifestPlaceholders += [editorBuildSuffix: " (debug)"]
             signingConfig signingConfigs.debug
         }
@@ -146,7 +146,7 @@ android {
                 signingConfig signingConfigs.debug
                 // In addition, we update the application ID to allow installing an Android studio release build
                 // side by side with a production build from the store.
-                applicationIdSuffix ".release"
+                applicationIdSuffix ".forge3d_release"
                 manifestPlaceholders += [editorBuildSuffix: " (release)"]
             }
         }
