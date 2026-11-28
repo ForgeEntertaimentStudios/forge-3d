@@ -45,7 +45,7 @@
 
     <application
         android:allowBackup="false"
-        android:icon="@mipmap/themed_icon"
+        android:icon="@mipmap/ic_launcher"
         android:label="${editorAppName}${editorBuildSuffix}"
         android:requestLegacyExternalStorage="true"
         android:theme="@style/ForgeEditorSplashScreenTheme"
@@ -59,7 +59,7 @@
             android:name=".GodotEditor"
             android:configChanges="layoutDirection|locale|orientation|keyboardHidden|screenSize|smallestScreenSize|density|keyboard|navigation|screenLayout|uiMode"
             android:exported="false"
-            android:icon="@mipmap/themed_icon"
+            android:icon="@mipmap/ic_launcher"
             android:launchMode="singleInstancePerTask"
             android:screenOrientation="userLandscape">
             <layout
@@ -85,7 +85,7 @@
         <activity-alias
             android:name=".ProjectManager"
             android:exported="true"
-            android:icon="@mipmap/themed_icon"
+            android:icon="@mipmap/ic_launcher"
             android:targetActivity=".GodotEditor">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -107,7 +107,7 @@
             android:name=".GodotGame"
             android:configChanges="layoutDirection|locale|orientation|keyboardHidden|screenSize|smallestScreenSize|density|keyboard|navigation|screenLayout|uiMode"
             android:exported="false"
-            android:icon="@mipmap/ic_play_window"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/godot_game_activity_name"
             android:launchMode="singleTask"
             android:process=":GodotGame"
@@ -124,7 +124,7 @@
             android:name=".embed.EmbeddedGodotGame"
             android:configChanges="layoutDirection|locale|orientation|keyboardHidden|screenSize|smallestScreenSize|density|keyboard|navigation|screenLayout|uiMode"
             android:exported="false"
-            android:icon="@mipmap/ic_play_window"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/godot_game_activity_name"
             android:theme="@style/ForgeEmbeddedGameTheme"
             android:taskAffinity=":embed"
@@ -138,7 +138,7 @@
             android:process=":GodotXRGame"
             android:launchMode="singleTask"
             android:taskAffinity=":xr"
-            android:icon="@mipmap/ic_play_window"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/godot_game_activity_name"
             android:exported="false"
             android:autoRemoveFromRecents="true"
