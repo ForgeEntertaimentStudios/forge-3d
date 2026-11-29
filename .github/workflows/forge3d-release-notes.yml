@@ -1,13 +1,25 @@
 name: Forge 3D - Release notes
 
-# After a successful tagged build, replace the auto-generated release notes
-# with a clean Forge 3D description. This keeps the Releases page branded and
-# avoids dumping the whole upstream Godot commit history into the notes.
+# Keeps the Releases page branded with Forge 3D text instead of the whole
+# upstream Godot commit history. It runs:
+#   - after a successful tagged build (workflow_run),
+#   - when this workflow file is updated on main (push),
+#   - manually with a tag input (workflow_dispatch).
 
 on:
   workflow_run:
     workflows: ["Forge 3D - Android Editor"]
     types: [completed]
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/forge3d-release-notes.yml"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to update (e.g. v0.1.0)"
+        required: true
+        default: "v0.1.0"
 
 permissions:
   contents: write
@@ -17,16 +29,32 @@ jobs:
   update-notes:
     name: Update release notes
     if: >-
-      github.event.workflow_run.conclusion == 'success' &&
-      startsWith(github.event.workflow_run.head_branch, 'v')
+      github.event_name == 'push' ||
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       startsWith(github.event.workflow_run.head_branch, 'v'))
     runs-on: ubuntu-24.04
 
     steps:
       - name: Update release body
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.event.workflow_run.head_branch }}
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+          RUN_BRANCH: ${{ github.event.workflow_run.head_branch }}
         run: |
+          if [ "$EVENT_NAME" = "push" ]; then
+            TAG=$(gh release list --limit 1 --json tagName --jq '.[0].tagName')
+          elif [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            TAG="$INPUT_TAG"
+          else
+            TAG="$RUN_BRANCH"
+          fi
+
+          echo "Updating release notes for: $TAG"
+          test -n "$TAG"
+
           cat > release-notes.md <<'EOF'
           Forge 3D by F.E.S — Android editor release (arm64).
 
@@ -37,4 +65,13 @@ jobs:
 
           Basado en Godot Engine 4.7.2-stable (MIT).
           EOF
-          gh release edit "$TAG" --notes-file release-notes.md
+
+          for attempt in 1 2 3 4 5; do
+            if gh release edit "$TAG" --notes-file release-notes.md; then
+              echo "Release notes updated."
+              exit 0
+            fi
+            echo "Attempt $attempt failed, retrying in 5s..."
+            sleep 5
+          done
+          exit 1
