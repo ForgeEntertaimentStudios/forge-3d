@@ -1,6 +1,7 @@
 name: Forge 3D - Android Editor
 
 # Builds a sideloadable, optimized Android editor APK (arm64) from this fork.
+# Pushing a tag like v0.1.0 builds the APK and publishes it on GitHub Releases.
 #
 # Release configuration:
 #   - Native engine built with production=yes + store_release=yes (optimized, no debug symbols).
@@ -20,6 +21,9 @@ on:
       - main
     tags:
       - "v*"
+
+permissions:
+  contents: write
 
 env:
   SCONS_VERSION: "4.10.1"
@@ -104,3 +108,14 @@ jobs:
           path: bin/android_editor_builds/*-release*.apk
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" \
+            bin/android_editor_builds/*-release*.apk \
+            --title "Forge 3D ${GITHUB_REF_NAME}" \
+            --generate-notes \
+            --latest
