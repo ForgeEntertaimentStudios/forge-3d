@@ -1,5 +1,7 @@
-name: 🔗 GHA
-on: [push, pull_request, merge_group, workflow_dispatch]
+name: 🔗 GHA (upstream, disabled for Forge 3D)
+# Forge 3D only uses the Forge Android editor workflow. Keep this file for
+# upstream compatibility, but do not run the full Godot CI on every push.
+on: workflow_dispatch
 
 concurrency:
   group: ${{ github.workflow }}|${{ github.ref_name }}

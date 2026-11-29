@@ -74,10 +74,12 @@ android {
     buildToolsVersion versions.buildTools
     ndkVersion versions.ndkVersion
 
-    namespace = "com.forge3d.editor"
+    // Keep the original namespace: the Kotlin sources live in org.godotengine.editor
+    // and reference R/BuildConfig from that package. The public app ID is set below.
+    namespace = "org.godotengine.editor"
 
     defaultConfig {
-        // The 'applicationId' suffix allows to install Forge 3D alongside other editors
+        // The 'applicationId' is the public package ID of Forge 3D.
         applicationId "com.forge3d.editor"
         versionCode generateVersionCode()
         versionName generateVersionName()
@@ -135,28 +137,16 @@ android {
             applicationIdSuffix ".forge3d_debug"
             manifestPlaceholders += [editorBuildSuffix: " (debug)"]
             signingConfig signingConfigs.debug
-            debuggable true
-            minifyEnabled false
-            shrinkResources false
-            zipAlignEnabled false
         }
 
         release {
             if (hasReleaseSigningConfigs()) {
                 signingConfig signingConfigs.release
             } else {
-                // We default to the debug signingConfigs when the release signing configs are not
-                // available (e.g: development in Android Studio).
+                // Fall back to the debug signing config when no release keystore is provided.
+                // The public package ID stays com.forge3d.editor either way.
                 signingConfig signingConfigs.debug
-                // In addition, we update the application ID to allow installing an Android studio release build
-                // side by side with a production build from the store.
-                applicationIdSuffix ".forge3d_release"
-                manifestPlaceholders += [editorBuildSuffix: " (release)"]
             }
-            debuggable false
-            minifyEnabled false
-            shrinkResources false
-            zipAlignEnabled true
         }
     }
 
@@ -175,7 +165,9 @@ android {
             dimension "android_distribution"
             missingDimensionStrategy 'products', 'editor'
             ndk {
-                abiFilters "arm64-v8a"
+                if (!detectedAbis.isEmpty()) {
+                    abiFilters += detectedAbis
+                }
             }
         }
         horizonos {
