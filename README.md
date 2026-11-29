@@ -11,7 +11,7 @@ PBR— en lugar de un motor para videojuegos.
 
 - **Base:** Godot Engine 4.7.2-stable (MIT)
 - **Plataforma objetivo:** Android arm64
-- **Renderer:** Godot Mobile (Vulkan) + integración planificada de Google Filament
+- **Renderer:** Godot Mobile (Vulkan) + Google Filament
 
 ## Descargar
 
