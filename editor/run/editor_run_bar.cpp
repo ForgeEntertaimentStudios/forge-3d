@@ -734,3 +734,4 @@ EditorRunBar::EditorRunBar() {
 	// Keeping disabled and hidden for professional 3D workflow
 	write_movie_button->set_visible(false);
 	write_movie_panel->set_visible(false);
+}
