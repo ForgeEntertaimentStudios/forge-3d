@@ -1,76 +1,66 @@
-# Godot Engine
+# Forge 3D by F.E.S
 
 <p align="center">
-  <a href="https://godotengine.org">
-    <img src="misc/logo/logo_outlined.svg" width="400" alt="Godot Engine logo">
-  </a>
+  <img src="platform/android/java/editor/src/main/res/drawable/forge3d_logo.png" width="280" alt="Forge 3D logo">
 </p>
 
-## 2D and 3D cross-platform game engine
+**Forge 3D** es una herramienta de **animación 3D mobile-first** construida como
+fork de **Godot Engine 4.7.2-stable**. El objetivo es convertir el editor en un
+estudio de animación 3D —timeline, dope sheet, curvas, IK, retargeting y preview
+PBR— en lugar de un motor para videojuegos.
 
-**[Godot Engine](https://godotengine.org) is a feature-packed, cross-platform
-game engine to create 2D and 3D games from a unified interface.** It provides a
-comprehensive set of [common tools](https://godotengine.org/features), so that
-users can focus on making games without having to reinvent the wheel. Games can
-be exported with one click to a number of platforms, including the major desktop
-platforms (Linux, macOS, Windows), mobile platforms (Android, iOS), as well as
-Web-based platforms and [consoles](https://godotengine.org/consoles).
+- **Nombre:** Forge 3D by F.E.S
+- **Estudio:** Forge Entertaiment Studios (F.E.S)
+- **Repositorio:** [`ForgeEntertaimentStudios/forge-3d`](https://github.com/ForgeEntertaimentStudios/forge-3d)
+- **Base:** Godot Engine 4.7.2-stable (MIT)
+- **Plataforma objetivo:** Android arm64
+- **Renderer:** Godot Mobile (Vulkan) + integración planificada de Google Filament
 
-## Free, open source and community-driven
+## Descargar
 
-Godot is completely free and open source under the very permissive [MIT license](https://godotengine.org/license).
-No strings attached, no royalties, nothing. The users' games are theirs, down
-to the last line of engine code. Godot's development is fully independent and
-community-driven, empowering users to help shape their engine to match their
-expectations. It is supported by the [Godot Foundation](https://godot.foundation/)
-not-for-profit.
+APK release para Android arm64:
 
-Before being open sourced in [February 2014](https://github.com/godotengine/godot/commit/0b806ee0fc9097fa7bda7ac0109191c9c5e0a1ac),
-Godot had been developed by [Juan Linietsky](https://github.com/reduz) and
-[Ariel Manzur](https://github.com/punto-) for several years as an in-house
-engine, used to publish several work-for-hire titles.
+- [Última release](https://github.com/ForgeEntertaimentStudios/forge-3d/releases/latest)
+- Package ID: `com.forge3d.editor`
+- Nombre de la app: **Forge 3D**
 
-![Screenshot of a 3D scene in the Godot Engine editor](https://raw.githubusercontent.com/godotengine/godot-design/master/screenshots/editor_tps_demo_1920x1080.jpg)
+## Estado del proyecto
 
-## Getting the engine
+| Fase | Objetivo | Estado |
+|------|----------|--------|
+| M0 | Fork, CI y APK Android | Completado |
+| M1 | Rebranding + workspace de animación | En curso |
+| M2 | Mejoras de animación (timeline, curvas, IK, poses, retargeting) | Pendiente |
+| M3 | Render/export de video y presets | Pendiente |
+| R0 | Spike de Filament (Vulkan) en Android | Pendiente |
+| R1 | Puente de textura Filament → Godot | Pendiente |
+| R2 | Sincronizar escena/cámara/animación con Filament | Pendiente |
 
-### Binary downloads
+Ver [`FORGE3D.md`](FORGE3D.md) para la hoja de ruta completa y
+[`docs/RENDERER.md`](docs/RENDERER.md) para el plan del renderer.
 
-Official binaries for the Godot editor and the export templates can be found
-[on the Godot website](https://godotengine.org/download).
+## Compilar
 
-### Compiling from source
+El build se realiza en GitHub Actions; Termux/Android no soporta el build local
+del motor. El workflow `.github/workflows/forge3d-android-editor.yml` genera un
+APK release arm64 y lo publica en **Releases** al crear un tag `v*`.
 
-[See the official docs](https://docs.godotengine.org/en/latest/engine_details/development/compiling)
-for compilation instructions for every supported platform.
+Para compilar en un PC:
 
-## Community and contributing
+```sh
+scons platform=android target=editor arch=arm64 \
+      production=yes store_release=yes \
+      module_text_server_fb_enabled=yes swappy=yes
+cd platform/android/java
+./gradlew generateGodotEditor
+```
 
-Godot is not only an engine but an ever-growing community of users and engine
-developers. The main community channels are listed [on the homepage](https://godotengine.org/community).
+## Licencia y atribución
 
-The best way to get in touch with the core engine developers is to join the
-[Godot Contributors Chat](https://chat.godotengine.org).
+Forge 3D se distribuye bajo la licencia **MIT**. Conserva los avisos de
+copyright originales de Godot Engine y de Google Filament (Apache 2.0).
 
-To get started contributing to the project, see the [contributing guide](CONTRIBUTING.md).
-This document also includes guidelines for reporting bugs.
-
-## Documentation and demos
-
-The official documentation is hosted on [Read the Docs](https://docs.godotengine.org).
-It is maintained by the Godot community in its own [GitHub repository](https://github.com/godotengine/godot-docs).
-
-The [class reference](https://docs.godotengine.org/en/latest/classes/)
-is also accessible from the Godot editor.
-
-We also maintain official demos in their own [GitHub repository](https://github.com/godotengine/godot-demo-projects)
-as well as a list of [awesome Godot community resources](https://github.com/godotengine/awesome-godot).
-
-There are also a number of other
-[learning resources](https://docs.godotengine.org/en/latest/community/tutorials.html)
-provided by the community, such as text and video tutorials, demos, etc.
-Consult the [community channels](https://godotengine.org/community)
-for more information.
-
-[![Code Triagers Badge](https://www.codetriage.com/godotengine/godot/badges/users.svg)](https://www.codetriage.com/godotengine/godot)
-[![Translate on Weblate](https://hosted.weblate.org/widgets/godot-engine/-/godot/svg-badge.svg)](https://hosted.weblate.org/engage/godot-engine/?utm_source=widget)
+Este proyecto **no está afiliado ni respaldado por la Godot Foundation**.
+"Godot" es una marca registrada de la Godot Foundation. El README original de
+Godot se conserva en [`GODOT_README.md`](GODOT_README.md) como referencia del
+upstream.

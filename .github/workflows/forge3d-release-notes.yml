@@ -1,0 +1,40 @@
+name: Forge 3D - Release notes
+
+# After a successful tagged build, replace the auto-generated release notes
+# with a clean Forge 3D description. This keeps the Releases page branded and
+# avoids dumping the whole upstream Godot commit history into the notes.
+
+on:
+  workflow_run:
+    workflows: ["Forge 3D - Android Editor"]
+    types: [completed]
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  update-notes:
+    name: Update release notes
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      startsWith(github.event.workflow_run.head_branch, 'v')
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Update release body
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          cat > release-notes.md <<'EOF'
+          Forge 3D by F.E.S — Android editor release (arm64).
+
+          - Package: com.forge3d.editor
+          - ABI: arm64-v8a
+          - Build: release optimizado (production=yes, store_release=yes)
+          - Instalar el APK adjunto (sideload).
+
+          Basado en Godot Engine 4.7.2-stable (MIT).
+          EOF
+          gh release edit "$TAG" --notes-file release-notes.md
