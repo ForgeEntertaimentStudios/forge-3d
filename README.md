@@ -38,4 +38,4 @@ Ver [`FORGE3D.md`](FORGE3D.md) para la hoja de ruta completa y
 
 ---
 
-Licencia MIT. Ver [`LICENSE.txt`](LICENSE.txt).
+Licencia . Ver [`LICENSE.txt`](LICENSE.txt).
