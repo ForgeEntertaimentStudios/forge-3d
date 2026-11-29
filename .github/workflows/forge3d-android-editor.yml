@@ -21,6 +21,12 @@ on:
       - main
     tags:
       - "v*"
+    # Documentation-only changes should not spend ~25 min rebuilding the engine.
+    # Tags are not affected by path filters, so v* releases still build.
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - ".github/workflows/forge3d-release-notes.yml"
 
 permissions:
   contents: write
