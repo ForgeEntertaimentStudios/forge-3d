@@ -623,6 +623,9 @@ EditorRunBar::EditorRunBar() {
 	play_button->set_shortcut(ED_GET_SHORTCUT("editor/run_project"));
 	play_button->set_tooltip_text(TTRC("Run the project's main scene."));
 	play_button->connect(SceneStringName(pressed), callable_mp(this, &EditorRunBar::play_main_scene).bind(false, Vector<String>()));
+	
+	// FORGE 3D: Hide game execution buttons - editor is for modeling/animation/rendering only
+	play_button->set_visible(false);
 
 	pause_button = memnew(Button);
 	main_hbox->add_child(pause_button);
@@ -631,6 +634,7 @@ EditorRunBar::EditorRunBar() {
 	pause_button->set_focus_mode(Control::FOCUS_ACCESSIBILITY);
 	pause_button->set_tooltip_text(TTRC("Pause the running project's execution for debugging."));
 	pause_button->set_disabled(true);
+	pause_button->set_visible(false); // FORGE 3D: Hidden
 
 	ED_SHORTCUT("editor/pause_running_project", TTRC("Pause Running Project"), Key::F7);
 	ED_SHORTCUT_OVERRIDE("editor/pause_running_project", "macos", KeyModifierMask::META | KeyModifierMask::CTRL | Key::Y);
@@ -642,7 +646,7 @@ EditorRunBar::EditorRunBar() {
 	stop_button->set_focus_mode(Control::FOCUS_ACCESSIBILITY);
 	stop_button->set_tooltip_text(TTRC("Stop the currently running project."));
 	stop_button->set_disabled(true);
-	stop_button->connect(SceneStringName(pressed), callable_mp(this, &EditorRunBar::stop_playing));
+	stop_button->set_visible(false); // FORGE 3D: Hidden
 
 	ED_SHORTCUT("editor/stop_running_project", TTRC("Stop Running Project"), Key::F8);
 	ED_SHORTCUT_OVERRIDE("editor/stop_running_project", "macos", KeyModifierMask::META | Key::PERIOD);
@@ -685,6 +689,7 @@ EditorRunBar::EditorRunBar() {
 	play_scene_button->set_tooltip_text(TTRC("Play the currently edited scene."));
 	play_scene_button->set_theme_type_variation("RunBarButton");
 	play_scene_button->set_focus_mode(Control::FOCUS_ACCESSIBILITY);
+	play_scene_button->set_visible(false); // FORGE 3D: Hidden
 
 	ED_SHORTCUT_AND_COMMAND("editor/run_specific_scene", TTRC("Run Specific Scene"), KeyModifierMask::CTRL | KeyModifierMask::SHIFT | Key::F5);
 	ED_SHORTCUT_OVERRIDE("editor/run_specific_scene", "macos", KeyModifierMask::META | KeyModifierMask::SHIFT | Key::R);
@@ -708,6 +713,7 @@ EditorRunBar::EditorRunBar() {
 	play_custom_scene_button->set_tooltip_text(TTRC("Play a custom scene."));
 	play_custom_scene_button->set_theme_type_variation("RunBarButton");
 	play_custom_scene_button->set_focus_mode(Control::FOCUS_ACCESSIBILITY);
+	play_custom_scene_button->set_visible(false); // FORGE 3D: Hidden
 
 	write_movie_panel = memnew(PanelContainer);
 	main_hbox->add_child(write_movie_panel);
@@ -724,4 +730,7 @@ EditorRunBar::EditorRunBar() {
 	write_movie_button->set_tooltip_text(TTRC("Enable Movie Maker mode.\nThe project will run at stable FPS and the visual and audio output will be recorded to a video file."));
 	write_movie_button->set_accessibility_name(TTRC("Enable Movie Maker Mode"));
 	write_movie_button->set_flat(false);
-}
+	// FORGE 3D: Movie Maker is for game recording, not 3D animation
+	// Keeping disabled and hidden for professional 3D workflow
+	write_movie_button->set_visible(false);
+	write_movie_panel->set_visible(false);

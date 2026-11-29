@@ -16,7 +16,7 @@
         android:required="true" />
 
     <application
-        android:label="@string/godot_project_name_string"
+        android:label="Forge 3D"
         android:allowBackup="false"
         android:icon="@mipmap/icon"
         android:appCategory="game"
@@ -31,7 +31,7 @@
 
         <activity
             android:name=".GodotApp"
-            android:theme="@style/GodotAppSplashTheme"
+            android:theme="@style/ForgeAppSplashTheme"
             android:launchMode="singleInstancePerTask"
             android:excludeFromRecents="false"
             android:exported="false"

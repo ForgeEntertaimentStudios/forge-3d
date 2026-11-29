@@ -46,7 +46,7 @@
     <application
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
-        android:label="${editorAppName}${editorBuildSuffix}"
+        android:label="Forge 3D Editor"
         android:requestLegacyExternalStorage="true"
         android:theme="@style/ForgeEditorSplashScreenTheme"
         tools:ignore="GoogleAppIndexingWarning">

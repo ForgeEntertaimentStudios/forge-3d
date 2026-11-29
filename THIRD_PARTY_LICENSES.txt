@@ -1,0 +1,62 @@
+THIRD-PARTY LICENSES FOR FORGE 3D
+==================================
+
+This document summarizes the third-party licenses included in FORGE 3D.
+For full license texts, see the LICENSE.txt file in the Godot Engine source.
+
+KEY LICENSES
+------------
+
+1. Godot Engine (MIT/Expat License)
+   - Files: All engine source code
+   - Copyright: 2014-present, Godot Engine contributors
+                 2007-2014, Juan Linietsky, Ariel Manzur
+
+2. Google Filament (Apache License 2.0)
+   - Added as optional renderer module
+   - Will be distributed via AAR if integrated
+   - Copyright: 2018 The Khronos Group Inc., Google Inc.
+
+3. Vulkan SDK (Apache License 2.0)
+   - Headers and libraries for Vulkan support
+   - Copyright: The Khronos Group Inc., Valve Corporation, LunarG, Inc.
+
+4. Android Open Source Project (Apache License 2.0)
+   - Android Java/NDK components
+   - Copyright: 2008-2016, The Android Open Source Project
+                 2002, Google, Inc.
+
+5. FreeType (FTL License)
+   - Font rendering library
+   - Copyright: David Turner, Robert Wilhelm, Werner Lemberg
+
+6. HarfBuzz (MIT License)
+   - Text shaping library
+   - Copyright: Google, Inc., Ebrahim Byagowi, Facebook, Inc.
+
+7. zlib (Zlib License)
+   - Compression library
+   - Copyright: Jean-loup Gailly, Mark Adler
+
+8. libpng (libpng License)
+   - PNG image library
+   - Copyright: Glenn Randers-Pehrson et al.
+
+9. libjpeg-turbo (BSD-3-Clause + IJG License)
+   - JPEG image library
+   - Copyright: D. R. Commander, Thomas G. Lane, Guido Vollbeding
+
+10. Various other libraries (zlib, libpng, libjpeg, etc.)
+    - See full COPYRIGHT.txt for complete list
+
+FULL LICENSE TEXT
+-----------------
+The full text of the MIT License (Expat) is included in LICENSE.txt
+starting from line 1393.
+
+---
+
+For the complete copyright and license information, refer to:
+- LICENSE.txt (main license file)
+- COPYRIGHT.txt (debian copyright format, detailed per-file)
+- Third-party license files in thirdparty/*/LICENSE* or similar

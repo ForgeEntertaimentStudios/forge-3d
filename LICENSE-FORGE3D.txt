@@ -1,0 +1,66 @@
+FORGE 3D proprietary license
+=============================
+
+© 2026 FORGE Entertainment Studios. All rights reserved.
+
+THIS SOFTWARE IS PROPRIETARY AND CONFIDENTIAL. UNAUTHORIZED COPYING,
+DISTRIBUTION, MODIFICATION, RESELLING, OR REDISTRIBUTION OF THIS SOFTWARE
+IS PROHIBITED WITHOUT EXPRESS WRITTEN PERMISSION FROM FORGE ENTERTAINMENT STUDIOS.
+
+1. Copyright Notice
+-------------------
+All original code, assets, designs, and documentation created by FORGE Entertainment
+Studios for the FORGE 3D project are copyrighted under the terms specified above.
+This includes, but is not limited to:
+
+- Editor user interface designs and implementations
+- Custom tools and plugins
+- Documentation and user guides
+- Brand assets (logos, icons, graphics) created specifically for FORGE 3D
+
+2. Third-Party Components
+-------------------------
+This software incorporates components from third parties subject to their own
+licenses. See THIRD_PARTY_LICENSES.txt for a complete list of third-party
+licenses and attributions.
+
+The following licenses are included:
+- MIT License (Godot Engine)
+- Apache License 2.0 (Google Filament, various third-party components)
+- BSD Licenses (various libraries)
+- Other permissive licenses as documented in THIRD_PARTY_LICENSES.txt
+
+3. Use in This Software
+-----------------------
+Users may:
+- Use FORGE 3D for the purposes specified in the END USER LICENSE AGREEMENT
+- Create and export 3D content (models, animations, scenes)
+- Modify projects created within FORGE 3D
+
+Users may NOT:
+- Reverse engineer, decompile, or disassemble FORGE 3D
+- Modify or redistribute FORGE 3D binaries, source code, or assets
+- Create derivative works based on FORGE 3D
+- Use FORGE 3D in violation of the MIT License terms for integrated components
+
+4. Content Ownership
+--------------------
+All content (projects, models, animations, textures, materials, scenes) created
+by users through FORGE 3D remains the property of the user. FORGE Entertainment
+Studios claims no ownership or rights over user-generated content.
+
+5. License Grant
+----------------
+This license grants no rights to use FORGE Entertainment Studios trademarks,
+logos, or branding except as they appear within the FORGE 3D software itself.
+
+6. Contact
+----------
+For licensing inquiries, please contact:
+legal@forgeentertainment.studios
+
+---
+
+Note: This is a simplified licensing document. For full legal terms,
+please refer to the complete END USER LICENSE AGREEMENT that accompanies
+each release of FORGE 3D.
