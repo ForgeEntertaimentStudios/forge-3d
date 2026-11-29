@@ -6004,7 +6004,7 @@ String EditorNode::_get_system_info() const {
 	}
 	const String distribution_version = OS::get_singleton()->get_version_alias();
 
-	String forge_version = "Forge 3D v" + String(VERSION_FULL_CONFIG);
+	String forge_version = "Forge 3D v" + String(FORGE3D_VERSION_FULL_CONFIG);
 	if (String(GODOT_VERSION_BUILD) != "official") {
 		String hash = String(GODOT_VERSION_HASH);
 		hash = hash.is_empty() ? String("unknown") : vformat("(%s)", hash.left(9));
