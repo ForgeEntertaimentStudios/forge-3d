@@ -23,8 +23,8 @@ motor original durante las primeras fases.
 
 | Fase | Objetivo | Estado |
 |------|----------|--------|
-| M0 | Fork, CI y APK Android compilando | En curso |
-| M1 | Rebranding + workspace de animación | Pendiente |
+| M0 | Fork, CI y APK Android compilando | Completado |
+| M1 | Rebranding + workspace de animación | En curso |
 | M2 | Mejoras de animación (timeline, curvas, IK, poses, retargeting) | Pendiente |
 | M3 | Render/export de video y presets | Pendiente |
 | R0 | Spike de Filament (Vulkan) en Android | Pendiente |
@@ -48,18 +48,40 @@ La estrategia se detalla en [`docs/RENDERER.md`](docs/RENDERER.md). Resumen:
 
 El build local en Termux/Android no está soportado. La compilación se hace
 en GitHub Actions mediante el workflow
-`.github/workflows/forge3d-android-editor.yml`, que produce un APK del editor
-Android (arm64) como artefacto.
+`.github/workflows/forge3d-android-editor.yml`, que produce un APK **release**
+del editor Android (arm64) como artefacto.
 
-Para compilar localmente en un PC (Linux/macOS/Windows con toolchain):
+Flags del build release (optimizado, sin símbolos de depuración):
 
 ```sh
-scons platform=android target=editor arch=arm64 dev_mode=yes \
-      module_text_server_fb_enabled=yes swappy=yes production=yes
+scons platform=android target=editor arch=arm64 \
+      production=yes store_release=yes \
+      module_text_server_fb_enabled=yes swappy=yes
 cd platform/android/java
 ./gradlew generateGodotEditor
-# APK en bin/android_editor_builds/
+# APK en bin/android_editor_builds/android_editor-android-release.apk
 ```
+
+- **Package ID:** `com.forge3d.editor` (release) / `com.forge3d.editor.forge3d_debug` (debug).
+- **ABI:** solo `arm64-v8a`.
+- **Optimización nativa:** `production=yes` (sin símbolos, compilación optimizada).
+- **Firma:** si no hay keystore configurado, el APK release se firma con la
+  clave de debug para poder instalarlo igualmente (no apto para Play Store).
+
+### Firma de release con GitHub Secrets
+
+Añadir en **Settings → Secrets and variables → Actions**:
+
+| Secret | Contenido |
+|--------|-----------|
+| `GODOT_ANDROID_SIGN_KEYSTORE` | Keystore codificado en base64 |
+| `GODOT_ANDROID_KEYSTORE_ALIAS` | Alias de la clave |
+| `GODOT_ANDROID_SIGN_PASSWORD` | Contraseña del keystore/clave |
+
+El workflow decodifica el keystore a un archivo temporal en el runner; nunca se
+guarda en el repositorio. Si los tres secrets están presentes, el APK release
+queda firmado con la clave de producción y conserva el package ID
+`com.forge3d.editor`.
 
 ## Documentación
 
