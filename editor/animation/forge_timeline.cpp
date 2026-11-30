@@ -18,6 +18,7 @@
 #include "core/input/input_event.h"
 #include "core/math/color.h"
 #include "core/object/callable_mp.h"
+#include "core/object/class_db.h"
 #include "core/string/string_name.h"
 #include "scene/main/node.h"
 #include "scene/resources/font.h"
