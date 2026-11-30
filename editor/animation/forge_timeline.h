@@ -15,7 +15,7 @@
 
 #pragma once
 
-#include "scene/animation/animation.h"
+#include "scene/resources/animation.h"
 #include "scene/gui/control.h"
 
 class Node;
