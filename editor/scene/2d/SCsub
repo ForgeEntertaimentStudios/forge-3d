@@ -5,5 +5,8 @@ Import("env")
 
 env.add_source_files(env.editor_sources, "*.cpp")
 
-SConscript("physics/SCsub")
-SConscript("tiles/SCsub")
+if not env["disable_physics_2d"]:
+    SConscript("physics/SCsub")
+if not env["disable_physics_2d"] and not env["disable_navigation_2d"]:
+    # Forge 3D: the TileMap/TileSet editors need 2D physics and navigation.
+    SConscript("tiles/SCsub")

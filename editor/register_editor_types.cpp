@@ -84,18 +84,20 @@
 #include "editor/scene/2d/line_2d_editor_plugin.h"
 #include "editor/scene/2d/particles_2d_editor_plugin.h"
 #include "editor/scene/2d/path_2d_editor_plugin.h"
+#ifndef PHYSICS_2D_DISABLED
 #include "editor/scene/2d/physics/cast_2d_editor_plugin.h"
 #include "editor/scene/2d/physics/collision_polygon_2d_editor_plugin.h"
 #include "editor/scene/2d/physics/collision_shape_2d_editor_plugin.h"
+#endif
 #include "editor/scene/2d/polygon_2d_editor_plugin.h"
 #include "editor/scene/2d/scene_paint_2d_editor_plugin.h"
 #include "editor/scene/2d/skeleton_2d_editor_plugin.h"
 #include "editor/scene/2d/sprite_2d_editor_plugin.h"
+#ifndef NAVIGATION_2D_DISABLED
 #include "editor/scene/2d/tiles/tiles_editor_plugin.h"
-#include "editor/scene/3d/bone_map_editor_plugin.h"
-#ifdef MODULE_CAMERA_ENABLED
-#include "editor/scene/3d/camera_3d_editor_plugin.h"
 #endif
+#include "editor/scene/3d/bone_map_editor_plugin.h"
+#include "editor/scene/3d/camera_3d_editor_plugin.h"
 #include "editor/scene/3d/gpu_particles_collision_sdf_editor_plugin.h"
 #ifdef MODULE_LIGHTMAPPER_RD_ENABLED
 #include "editor/scene/3d/lightmap_gi_editor_plugin.h"
@@ -233,9 +235,7 @@ void register_editor_types() {
 	EditorPlugins::add_by_type<AudioStreamRandomizerEditorPlugin>();
 	EditorPlugins::add_by_type<BitMapEditorPlugin>();
 	EditorPlugins::add_by_type<BoneMapEditorPlugin>();
-#ifdef MODULE_CAMERA_ENABLED
 	EditorPlugins::add_by_type<Camera3DEditorPlugin>();
-#endif
 	EditorPlugins::add_by_type<ControlEditorPlugin>();
 	EditorPlugins::add_by_type<CPUParticles3DEditorPlugin>();
 	EditorPlugins::add_by_type<CurveEditorPlugin>();
@@ -285,18 +285,20 @@ void register_editor_types() {
 #endif
 
 		// 2D
-#ifdef MODULE_CAMERA_ENABLED
 		EditorPlugins::add_by_type<Camera2DEditorPlugin>();
-#endif
+#ifndef PHYSICS_2D_DISABLED
 		EditorPlugins::add_by_type<CollisionPolygon2DEditorPlugin>();
 		EditorPlugins::add_by_type<CollisionShape2DEditorPlugin>();
+#endif
 		EditorPlugins::add_by_type<CPUParticles2DEditorPlugin>();
 		EditorPlugins::add_by_type<GPUParticles2DEditorPlugin>();
 		EditorPlugins::add_by_type<LightOccluder2DEditorPlugin>();
 		EditorPlugins::add_by_type<Line2DEditorPlugin>();
 		EditorPlugins::add_by_type<Path2DEditorPlugin>();
 		EditorPlugins::add_by_type<Polygon2DEditorPlugin>();
+#ifndef PHYSICS_2D_DISABLED
 		EditorPlugins::add_by_type<Cast2DEditorPlugin>();
+#endif
 		EditorPlugins::add_by_type<Skeleton2DEditorPlugin>();
 		EditorPlugins::add_by_type<Sprite2DEditorPlugin>();
 #ifndef NAVIGATION_2D_DISABLED

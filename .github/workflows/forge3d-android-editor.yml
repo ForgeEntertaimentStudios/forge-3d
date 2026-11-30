@@ -32,6 +32,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 env:
   SCONS_VERSION: "4.10.1"
@@ -68,6 +69,14 @@ jobs:
       - name: Download Swappy
         run: python ./misc/scripts/install_swappy_android.py
 
+      - name: Restore SCons cache
+        uses: actions/cache@v4
+        with:
+          path: .scons-cache
+          key: scons-android-arm64-${{ github.sha }}
+          restore-keys: |
+            scons-android-arm64-
+
       - name: Get Forge 3D build flags
         id: forge_flags
         run: |
@@ -87,7 +96,7 @@ jobs:
         id: compile
         run: |
           set -o pipefail
-          BASE_FLAGS="module_text_server_fb_enabled=yes swappy=yes arch=arm64 production=yes store_release=yes"
+          BASE_FLAGS="module_text_server_fb_enabled=yes swappy=yes arch=arm64 production=yes store_release=yes cache_path=.scons-cache"
           FORGE_FLAGS="${{ steps.forge_flags.outputs.flags }}"
           scons platform=android target=editor ${BASE_FLAGS} ${FORGE_FLAGS} redirect_build_objects=no 2>&1 | tee compile.log
           ls -l bin/
