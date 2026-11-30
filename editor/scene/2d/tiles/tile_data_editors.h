@@ -299,6 +299,7 @@ public:
 	TileDataOcclusionShapeEditor();
 };
 
+#ifndef PHYSICS_2D_DISABLED
 class TileDataCollisionEditor : public TileDataDefaultEditor {
 	GDCLASS(TileDataCollisionEditor, TileDataDefaultEditor);
 
@@ -332,6 +333,7 @@ public:
 	TileDataCollisionEditor();
 	~TileDataCollisionEditor();
 };
+#endif // PHYSICS_2D_DISABLED
 
 class TileDataTerrainsEditor : public TileDataEditor {
 	GDCLASS(TileDataTerrainsEditor, TileDataEditor);
