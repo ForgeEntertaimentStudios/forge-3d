@@ -47,3 +47,10 @@ def get_scons_flags():
 	flags = [f"module_{name}_enabled=no" for name in DISABLED_MODULES]
 	flags += [f"disable_{name}=yes" for name in DISABLED_SUBSYSTEMS]
 	return flags
+
+
+if __name__ == "__main__":
+	import sys
+	print(" ".join(get_scons_flags()))
+	sys.exit(0)
+EOF

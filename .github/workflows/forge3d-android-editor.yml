@@ -19,6 +19,8 @@ on:
   push:
     branches:
       - main
+      - quitar-modulos
+      - timeline-pro
     tags:
       - "v*"
     # Documentation-only changes should not spend ~25 min rebuilding the engine.
@@ -33,12 +35,6 @@ permissions:
 
 env:
   SCONS_VERSION: "4.10.1"
-  SCONS_FLAGS: >-
-    module_text_server_fb_enabled=yes
-    swappy=yes
-    arch=arm64
-    production=yes
-    store_release=yes
 
 jobs:
   build-android-editor:
@@ -72,6 +68,12 @@ jobs:
       - name: Download Swappy
         run: python ./misc/scripts/install_swappy_android.py
 
+      - name: Get Forge 3D build flags
+        id: forge_flags
+        run: |
+          python3 forge_build_profile.py 2>&1 | tee forge_flags.txt
+          echo "flags=$(cat forge_flags.txt | tr ' ' '\n' | sed 's/ /%20/g' | tr '\n' ' ')" >> $GITHUB_OUTPUT
+
       - name: Decode release keystore (optional)
         if: env.GODOT_ANDROID_SIGN_KEYSTORE_B64 != ''
         env:
@@ -82,9 +84,12 @@ jobs:
           echo "GODOT_ANDROID_SIGN_KEYSTORE=$RUNNER_TEMP/forge3d-release.keystore" >> "$GITHUB_ENV"
 
       - name: Compile Godot editor (Android arm64, release)
+        id: compile
         run: |
           set -o pipefail
-          scons platform=android target=editor ${SCONS_FLAGS} redirect_build_objects=no 2>&1 | tee compile.log
+          BASE_FLAGS="module_text_server_fb_enabled=yes swappy=yes arch=arm64 production=yes store_release=yes"
+          FORGE_FLAGS="${{ steps.forge_flags.outputs.flags }}"
+          scons platform=android target=editor ${BASE_FLAGS} ${FORGE_FLAGS} redirect_build_objects=no 2>&1 | tee compile.log
           ls -l bin/
           ls -l platform/android/java/lib/libs/tools/release/arm64-v8a/
 
@@ -97,7 +102,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-      - name: Push compile log to build-logs branch
+      - name: Push compile log to build-logs branch on failure
         if: failure()
         run: |
           mkdir -p /tmp/logrepo && cd /tmp/logrepo
@@ -111,7 +116,23 @@ jobs:
           git branch -M build-logs
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" build-logs
 
+      - name: Create failure issue on compile error
+        if: failure()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const log = fs.readFileSync('compile.log', 'utf8');
+            const tail = log.slice(-8000);
+            await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: `🔴 Android build failed: ${context.runId}`,
+              body: `Build failed on branch \`${context.ref}\` (run #${context.runId}).\n\n**Last 8000 chars of compile.log:**\n\`\`\`\n${tail}\n\`\`\`\n\nFull log uploaded as artifact: \`compile-log\`\nAlso pushed to \`build-logs\` branch.`
+            });
+
       - name: Generate release APK
+        if: success()
         working-directory: platform/android/java
         env:
           GODOT_ANDROID_KEYSTORE_ALIAS: ${{ secrets.GODOT_ANDROID_KEYSTORE_ALIAS }}
@@ -121,6 +142,7 @@ jobs:
           ls -l ../../../bin/android_editor_builds/
 
       - name: Verify release APK
+        if: success()
         run: |
           APK=$(ls bin/android_editor_builds/*-release*.apk | head -n 1)
           test -n "$APK"
@@ -132,6 +154,7 @@ jobs:
           fi
 
       - name: Upload release APK
+        if: success()
         uses: actions/upload-artifact@v7
         with:
           name: forge3d-android-editor-release-arm64
