@@ -1500,7 +1500,6 @@ void TileDataOcclusionShapeEditor::draw_over_tile(CanvasItem *p_canvas_item, Tra
 	}
 	RenderingServer::get_singleton()->canvas_item_add_set_transform(p_canvas_item->get_canvas_item(), Transform2D());
 }
-#endif // NAVIGATION_2D_DISABLED
 
 Variant TileDataOcclusionShapeEditor::_get_painted_value() {
 	Array polygons;
@@ -1877,7 +1876,6 @@ void TileDataCollisionEditor::draw_over_tile(CanvasItem *p_canvas_item, Transfor
 
 	RenderingServer::get_singleton()->canvas_item_add_set_transform(p_canvas_item->get_canvas_item(), Transform2D());
 }
-#endif // NAVIGATION_2D_DISABLED
 #endif // PHYSICS_2D_DISABLED
 
 void TileDataTerrainsEditor::_update_terrain_selector() {
