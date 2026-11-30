@@ -97,6 +97,20 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+      - name: Push compile log to build-logs branch
+        if: failure()
+        run: |
+          mkdir -p /tmp/logrepo && cd /tmp/logrepo
+          git init -q
+          git config user.name "forge-ci"
+          git config user.email "ci@forge3d.local"
+          cp "$GITHUB_WORKSPACE/compile.log" ./compile.log
+          tail -c 60000 compile.log > compile-tail.log
+          git add compile.log compile-tail.log
+          git commit -qm "compile log $(date -u +%FT%TZ) run=${{ github.run_id }}"
+          git branch -M build-logs
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" build-logs
+
       - name: Generate release APK
         working-directory: platform/android/java
         env:

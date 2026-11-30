@@ -15,8 +15,12 @@
 
 #include "forge_timeline.h"
 
+#include "core/input/input_event.h"
 #include "core/math/color.h"
+#include "core/object/callable_mp.h"
+#include "core/string/string_name.h"
 #include "scene/main/node.h"
+#include "scene/resources/font.h"
 
 void ForgeTimeline::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("set_animation", "animation", "root"), &ForgeTimeline::set_animation);
@@ -300,7 +304,7 @@ void ForgeTimeline::_notification(int p_what) {
 
 void ForgeTimeline::_draw_key(float p_x, float p_center_y, bool p_selected, bool p_hovered) {
 	const float s = 4.5f;
-	PackedVector2Array points;
+	Vector<Vector2> points;
 	points.push_back(Vector2(p_x, p_center_y - s));
 	points.push_back(Vector2(p_x + s, p_center_y));
 	points.push_back(Vector2(p_x, p_center_y + s));
@@ -345,7 +349,11 @@ void ForgeTimeline::_draw_ruler(const Ref<Font> &p_font, int p_font_size) {
 	float px = _time_to_x(time);
 	if (px >= name_width - 1.0f) {
 		draw_line(Vector2(px, ruler_height), Vector2(px, get_size().y), Color(0.35f, 0.72f, 1.0f), 2.0f);
-		draw_colored_polygon(PackedVector2Array{ Vector2(px - 5.0f, ruler_height), Vector2(px + 5.0f, ruler_height), Vector2(px, ruler_height + 7.0f) }, Color(0.35f, 0.72f, 1.0f));
+		Vector<Vector2> playhead_tri;
+		playhead_tri.push_back(Vector2(px - 5.0f, ruler_height));
+		playhead_tri.push_back(Vector2(px + 5.0f, ruler_height));
+		playhead_tri.push_back(Vector2(px, ruler_height + 7.0f));
+		draw_colored_polygon(playhead_tri, Color(0.35f, 0.72f, 1.0f));
 	}
 
 	// Name column background.
@@ -367,7 +375,7 @@ void ForgeTimeline::_draw_row(const Ref<Font> &p_font, int p_font_size, int p_ro
 	if (!row.channels.is_empty()) {
 		float ax = 10.0f;
 		float ay = p_y + row_height * 0.5f;
-		PackedVector2Array arrow;
+		Vector<Vector2> arrow;
 		if (row.expanded) {
 			arrow.push_back(Vector2(ax - 4.0f, ay - 2.0f));
 			arrow.push_back(Vector2(ax + 4.0f, ay - 2.0f));
