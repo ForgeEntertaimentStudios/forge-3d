@@ -22,7 +22,10 @@ DISABLED_MODULES = [
 	"openxr",
 	"webxr",
 	"mono",  # C#
-	# 2. Navigation, GridMap editor, camera, Theora, lightmapper.
+	# 2. Navigation and the GridMap editor, camera, Theora, lightmapper.
+	#    GridMap and CSG themselves stay enabled: glTF declares them as optional
+	#    dependencies, and their glTF conversion code is guarded by
+	#    MODULE_GRIDMAP_ENABLED / MODULE_CSG_ENABLED.
 	"navigation_2d",
 	"navigation_3d",
 	"camera",

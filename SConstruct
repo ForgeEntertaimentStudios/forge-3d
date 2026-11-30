@@ -1054,26 +1054,34 @@ sys.path.remove(tmppath)
 sys.modules.pop("detect")
 
 if env.editor_build:
-    unsupported_opts = []
-    for disable_opt in [
-        "disable_3d",
-        "disable_advanced_gui",
-        "disable_physics_2d",
-        "disable_physics_3d",
-        "disable_navigation_2d",
-        "disable_navigation_3d",
-    ]:
-        if env[disable_opt]:
-            unsupported_opts.append(disable_opt)
-    if unsupported_opts != []:
-        print_error(
-            "The following build option(s) cannot be used for editor builds, but only for export template builds: {}.".format(
-                ", ".join(unsupported_opts)
-            )
-        )
-        Exit(255)
+    # Editor builds ship every core server (2D and 3D physics, navigation) so the
+	# editor itself keeps working; trim per module instead. Only a non-editor
+	# export template build may drop a whole subsystem.
+	if not env.editor_build:
+		unsupported_opts = []
+		for disable_opt in [
+			"disable_3d",
+			"disable_advanced_gui",
+			"disable_physics_2d",
+			"disable_physics_3d",
+			"disable_navigation_2d",
+			"disable_navigation_3d",
+		]:
+			if env[disable_opt]:
+				unsupported_opts.append(disable_opt)
+		if unsupported_opts != []:
+			print_error(
+				"The following build option(s) cannot be used for editor builds, but only for export template builds: {}.".format(
+					", ".join(unsupported_opts)
+				)
+			)
+			Exit(255)
+	else:
+		# Forge 3D is an editor-only fork: it is always built with `target=editor`,
+		# so the subsystem switches are accepted here and applied below.
+		pass
 
-if env["disable_3d"]:
+	if env["disable_3d"]:
     env.Append(CPPDEFINES=["_3D_DISABLED"])
     env["disable_navigation_3d"] = True
     env["disable_physics_3d"] = True

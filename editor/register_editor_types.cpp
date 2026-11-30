@@ -93,12 +93,18 @@
 #include "editor/scene/2d/sprite_2d_editor_plugin.h"
 #include "editor/scene/2d/tiles/tiles_editor_plugin.h"
 #include "editor/scene/3d/bone_map_editor_plugin.h"
+#ifdef MODULE_CAMERA_ENABLED
 #include "editor/scene/3d/camera_3d_editor_plugin.h"
+#endif
 #include "editor/scene/3d/gpu_particles_collision_sdf_editor_plugin.h"
+#ifdef MODULE_LIGHTMAPPER_RD_ENABLED
 #include "editor/scene/3d/lightmap_gi_editor_plugin.h"
+#endif
 #include "editor/scene/3d/mesh_editor_plugin.h"
 #include "editor/scene/3d/mesh_instance_3d_editor_plugin.h"
+#ifdef MODULE_GRIDMAP_ENABLED
 #include "editor/scene/3d/mesh_library_editor_plugin.h"
+#endif
 #include "editor/scene/3d/multimesh_editor_plugin.h"
 #include "editor/scene/3d/node_3d_editor_gizmos.h"
 #include "editor/scene/3d/occluder_instance_3d_editor_plugin.h"
@@ -227,69 +233,79 @@ void register_editor_types() {
 	EditorPlugins::add_by_type<AudioStreamRandomizerEditorPlugin>();
 	EditorPlugins::add_by_type<BitMapEditorPlugin>();
 	EditorPlugins::add_by_type<BoneMapEditorPlugin>();
+#ifdef MODULE_CAMERA_ENABLED
 	EditorPlugins::add_by_type<Camera3DEditorPlugin>();
+#endif
 	EditorPlugins::add_by_type<ControlEditorPlugin>();
 	EditorPlugins::add_by_type<CPUParticles3DEditorPlugin>();
 	EditorPlugins::add_by_type<CurveEditorPlugin>();
-	if (!Engine::get_singleton()->is_recovery_mode_hint()) {
-		EditorPlugins::add_by_type<DebugAdapterServer>();
-	}
-	EditorPlugins::add_by_type<EditorScriptPlugin>();
-	EditorPlugins::add_by_type<FontEditorPlugin>();
-	EditorPlugins::add_by_type<GPUParticles3DEditorPlugin>();
-	EditorPlugins::add_by_type<GPUParticlesCollisionSDF3DEditorPlugin>();
-	EditorPlugins::add_by_type<GradientEditorPlugin>();
-	EditorPlugins::add_by_type<GradientTexture2DEditorPlugin>();
-	EditorPlugins::add_by_type<InputEventEditorPlugin>();
-	EditorPlugins::add_by_type<LightmapGIEditorPlugin>();
-	EditorPlugins::add_by_type<MarginContainerEditorPlugin>();
-	EditorPlugins::add_by_type<MaterialEditorPlugin>();
-	EditorPlugins::add_by_type<MeshEditorPlugin>();
-	EditorPlugins::add_by_type<MeshInstance3DEditorPlugin>();
-	EditorPlugins::add_by_type<MeshLibraryEditorPlugin>();
-	EditorPlugins::add_by_type<MultiMeshEditorPlugin>();
-	EditorPlugins::add_by_type<OccluderInstance3DEditorPlugin>();
-	EditorPlugins::add_by_type<PackedSceneEditorPlugin>();
-	EditorPlugins::add_by_type<Path3DEditorPlugin>();
-	EditorPlugins::add_by_type<PhysicalBone3DEditorPlugin>();
-	EditorPlugins::add_by_type<Polygon3DEditorPlugin>();
-	EditorPlugins::add_by_type<ResourcePreloaderEditorPlugin>();
-	EditorPlugins::add_by_type<ShaderEditorPlugin>();
-	EditorPlugins::add_by_type<ShaderFileEditorPlugin>();
-	EditorPlugins::add_by_type<Skeleton3DEditorPlugin>();
-	EditorPlugins::add_by_type<SpriteFramesEditorPlugin>();
-	EditorPlugins::add_by_type<StyleBoxEditorPlugin>();
-	EditorPlugins::add_by_type<SubViewportPreviewEditorPlugin>();
-	EditorPlugins::add_by_type<Texture3DEditorPlugin>();
-	EditorPlugins::add_by_type<TextureEditorPlugin>();
-	EditorPlugins::add_by_type<TextureLayeredEditorPlugin>();
-	EditorPlugins::add_by_type<TextureRegionEditorPlugin>();
-	EditorPlugins::add_by_type<ThemeEditorPlugin>();
-	EditorPlugins::add_by_type<ToolButtonEditorPlugin>();
-	EditorPlugins::add_by_type<VirtualJoystickEditorPlugin>();
-	EditorPlugins::add_by_type<VoxelGIEditorPlugin>();
+		if (!Engine::get_singleton()->is_recovery_mode_hint()) {
+			EditorPlugins::add_by_type<DebugAdapterServer>();
+		}
+		EditorPlugins::add_by_type<EditorScriptPlugin>();
+		EditorPlugins::add_by_type<FontEditorPlugin>();
+		EditorPlugins::add_by_type<GPUParticles3DEditorPlugin>();
+		EditorPlugins::add_by_type<GPUParticlesCollisionSDF3DEditorPlugin>();
+		EditorPlugins::add_by_type<GradientEditorPlugin>();
+		EditorPlugins::add_by_type<GradientTexture2DEditorPlugin>();
+		EditorPlugins::add_by_type<InputEventEditorPlugin>();
+#ifdef MODULE_LIGHTMAPPER_RD_ENABLED
+		EditorPlugins::add_by_type<LightmapGIEditorPlugin>();
+#endif
+		EditorPlugins::add_by_type<MarginContainerEditorPlugin>();
+		EditorPlugins::add_by_type<MaterialEditorPlugin>();
+		EditorPlugins::add_by_type<MeshEditorPlugin>();
+		EditorPlugins::add_by_type<MeshInstance3DEditorPlugin>();
+#ifdef MODULE_GRIDMAP_ENABLED
+		EditorPlugins::add_by_type<MeshLibraryEditorPlugin>();
+#endif
+		EditorPlugins::add_by_type<MultiMeshEditorPlugin>();
+		EditorPlugins::add_by_type<OccluderInstance3DEditorPlugin>();
+		EditorPlugins::add_by_type<PackedSceneEditorPlugin>();
+		EditorPlugins::add_by_type<Path3DEditorPlugin>();
+		EditorPlugins::add_by_type<PhysicalBone3DEditorPlugin>();
+		EditorPlugins::add_by_type<Polygon3DEditorPlugin>();
+		EditorPlugins::add_by_type<ResourcePreloaderEditorPlugin>();
+		EditorPlugins::add_by_type<ShaderEditorPlugin>();
+		EditorPlugins::add_by_type<ShaderFileEditorPlugin>();
+		EditorPlugins::add_by_type<Skeleton3DEditorPlugin>();
+		EditorPlugins::add_by_type<SpriteFramesEditorPlugin>();
+		EditorPlugins::add_by_type<StyleBoxEditorPlugin>();
+		EditorPlugins::add_by_type<SubViewportPreviewEditorPlugin>();
+		EditorPlugins::add_by_type<Texture3DEditorPlugin>();
+		EditorPlugins::add_by_type<TextureEditorPlugin>();
+		EditorPlugins::add_by_type<TextureLayeredEditorPlugin>();
+		EditorPlugins::add_by_type<TextureRegionEditorPlugin>();
+		EditorPlugins::add_by_type<ThemeEditorPlugin>();
+		EditorPlugins::add_by_type<ToolButtonEditorPlugin>();
+		EditorPlugins::add_by_type<VirtualJoystickEditorPlugin>();
+		EditorPlugins::add_by_type<VoxelGIEditorPlugin>();
 #ifndef DISABLE_DEPRECATED
-	EditorPlugins::add_by_type<SkeletonIK3DEditorPlugin>();
+		EditorPlugins::add_by_type<SkeletonIK3DEditorPlugin>();
 #endif
 
-	// 2D
-	EditorPlugins::add_by_type<Camera2DEditorPlugin>();
-	EditorPlugins::add_by_type<CollisionPolygon2DEditorPlugin>();
-	EditorPlugins::add_by_type<CollisionShape2DEditorPlugin>();
-	EditorPlugins::add_by_type<CPUParticles2DEditorPlugin>();
-	EditorPlugins::add_by_type<GPUParticles2DEditorPlugin>();
-	EditorPlugins::add_by_type<LightOccluder2DEditorPlugin>();
-	EditorPlugins::add_by_type<Line2DEditorPlugin>();
-	EditorPlugins::add_by_type<Path2DEditorPlugin>();
-	EditorPlugins::add_by_type<Polygon2DEditorPlugin>();
-	EditorPlugins::add_by_type<Cast2DEditorPlugin>();
-	EditorPlugins::add_by_type<Skeleton2DEditorPlugin>();
-	EditorPlugins::add_by_type<Sprite2DEditorPlugin>();
-	EditorPlugins::add_by_type<TileSetEditorPlugin>();
-	EditorPlugins::add_by_type<TileMapEditorPlugin>();
-	EditorPlugins::add_by_type<ScenePaint2DEditorPlugin>();
+		// 2D
+#ifdef MODULE_CAMERA_ENABLED
+		EditorPlugins::add_by_type<Camera2DEditorPlugin>();
+#endif
+		EditorPlugins::add_by_type<CollisionPolygon2DEditorPlugin>();
+		EditorPlugins::add_by_type<CollisionShape2DEditorPlugin>();
+		EditorPlugins::add_by_type<CPUParticles2DEditorPlugin>();
+		EditorPlugins::add_by_type<GPUParticles2DEditorPlugin>();
+		EditorPlugins::add_by_type<LightOccluder2DEditorPlugin>();
+		EditorPlugins::add_by_type<Line2DEditorPlugin>();
+		EditorPlugins::add_by_type<Path2DEditorPlugin>();
+		EditorPlugins::add_by_type<Polygon2DEditorPlugin>();
+		EditorPlugins::add_by_type<Cast2DEditorPlugin>();
+		EditorPlugins::add_by_type<Skeleton2DEditorPlugin>();
+		EditorPlugins::add_by_type<Sprite2DEditorPlugin>();
+#ifndef NAVIGATION_2D_DISABLED
+		EditorPlugins::add_by_type<TileSetEditorPlugin>();
+		EditorPlugins::add_by_type<TileMapEditorPlugin>();
+		EditorPlugins::add_by_type<ScenePaint2DEditorPlugin>();
+#endif
 #ifndef DISABLE_DEPRECATED
-	EditorPlugins::add_by_type<ParallaxBackgroundEditorPlugin>();
+		EditorPlugins::add_by_type<ParallaxBackgroundEditorPlugin>();
 #endif
 
 	// For correct doc generation.
