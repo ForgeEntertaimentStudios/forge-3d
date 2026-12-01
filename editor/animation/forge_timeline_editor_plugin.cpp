@@ -18,6 +18,7 @@
 #include "core/config/project_settings.h"
 #include "core/io/dir_access.h"
 #include "core/io/resource_loader.h"
+#include "core/object/callable_mp.h"
 #include "editor/editor_data.h"
 #include "editor/editor_interface.h"
 #include "editor/editor_undo_redo_manager.h"
@@ -158,15 +159,15 @@ void ForgeTimelineEditorPlugin::_insert_keyframe(int p_track, double p_time) {
 	switch (type) {
 		case Animation::TYPE_POSITION_3D: {
 			Node3D *node3d = Object::cast_to<Node3D>(target);
-			value = node3d ? node3d->get_position() : Variant(Vector3());
+			value = node3d ? Variant(node3d->get_position()) : Variant(Vector3());
 		} break;
 		case Animation::TYPE_ROTATION_3D: {
 			Node3D *node3d = Object::cast_to<Node3D>(target);
-			value = node3d ? node3d->get_quaternion() : Variant(Quaternion());
+			value = node3d ? Variant(node3d->get_quaternion()) : Variant(Quaternion());
 		} break;
 		case Animation::TYPE_SCALE_3D: {
 			Node3D *node3d = Object::cast_to<Node3D>(target);
-			value = node3d ? node3d->get_scale() : Variant(Vector3(1, 1, 1));
+			value = node3d ? Variant(node3d->get_scale()) : Variant(Vector3(1, 1, 1));
 		} break;
 		default: {
 			// Generic value track: read the property from the target node.
@@ -249,7 +250,7 @@ void ForgeTimelineEditorPlugin::_on_import_file_selected(const String &p_path) {
 	const String abs_path = ProjectSettings::get_singleton()->globalize_path(res_path);
 	err = DirAccess::copy_absolute(p_path, abs_path);
 	if (err != OK) {
-		status_label->set_text(TTR("Could not copy: %s") % p_path.get_file());
+		status_label->set_text(String(TTR("Could not copy: ")) + p_path.get_file());
 		return;
 	}
 
@@ -265,7 +266,7 @@ void ForgeTimelineEditorPlugin::_on_import_file_selected(const String &p_path) {
 
 	Node *instance = scene->instantiate();
 	if (!instance) {
-		status_label->set_text(TTR("Could not instantiate: %s") % p_path.get_file());
+		status_label->set_text(String(TTR("Could not instantiate: ")) + p_path.get_file());
 		return;
 	}
 
@@ -283,5 +284,5 @@ void ForgeTimelineEditorPlugin::_on_import_file_selected(const String &p_path) {
 	EditorInterface::get_singleton()->get_selection()->clear();
 	EditorInterface::get_singleton()->get_selection()->add_node(instance);
 
-	status_label->set_text(TTR("Imported: %s") % p_path.get_file());
+	status_label->set_text(String(TTR("Imported: ")) + p_path.get_file());
 }
