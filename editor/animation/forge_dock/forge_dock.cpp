@@ -354,6 +354,6 @@ bool ForgeAnimationDockPlugin::handles(Object *p_object) const {
 
 void ForgeAnimationDockPlugin::make_visible(bool p_visible) {
 	if (p_visible && dock) {
-		dock->ensure_visibility();
+		EditorDockManager::get_singleton()->focus_dock(dock);
 	}
 }

@@ -140,7 +140,7 @@ void ForgeKeyframeArea::gui_input(const Ref<InputEvent> &p_event) {
 	}
 
 	Ref<InputEventMouseMotion> mm = p_event;
-	if (mm.is_valid() && (mm->get_button_mask() & MouseButton::MASK_MIDDLE)) {
+	if (mm.is_valid() && mm->get_button_mask().has_flag(MouseButtonMask::MIDDLE)) {
 		if (!one_finger_scroll) {
 			one_finger_scroll = true;
 			drag_origin_x = mm->get_position().x;
