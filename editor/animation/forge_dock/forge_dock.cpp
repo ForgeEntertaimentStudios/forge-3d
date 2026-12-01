@@ -19,10 +19,12 @@
 #include "core/io/dir_access.h"
 #include "core/io/resource_loader.h"
 #include "core/object/callable_mp.h"
+#include "core/object/class_db.h"
 #include "editor/editor_data.h"
 #include "editor/editor_interface.h"
 #include "editor/editor_node.h"
 #include "editor/editor_undo_redo_manager.h"
+#include "editor/docks/editor_dock_manager.h"
 #include "editor/file_system/editor_file_system.h"
 #include "editor/gui/editor_file_dialog.h"
 #include "editor/settings/editor_settings.h"
@@ -185,7 +187,8 @@ void ForgeAnimationDock::_update_status() {
 
 void ForgeAnimationDock::_set_time(double p_time, bool p_snap) {
 	const double fps = current_anim.is_valid() ? current_anim->get_step() : 30.0;
-	time = CLAMP(p_time, 0.0, ruler->get_length() > 0.0 ? ruler->get_length() : 1.0);
+	const double max_len = current_anim.is_valid() ? current_anim->get_length() : 1.0;
+	time = CLAMP(p_time, 0.0, MAX(max_len, 0.001));
 	if (p_snap && fps > 0.0) {
 		time = Math::round(time * fps) / fps;
 	}
@@ -297,7 +300,7 @@ void ForgeAnimationDockPlugin::import_model_dialog() {
 	dialog->add_filter("*.fbx ; FBX");
 	dialog->add_filter("*.dae ; Collada");
 	dialog->connect("file_selected", callable_mp_static(&ForgeAnimationDockPlugin::_import_model_selected));
-	EditorInterface::get_singleton()->base_control()->add_child(dialog);
+	EditorInterface::get_singleton()->get_base_control()->add_child(dialog);
 	dialog->popup_centered_ratio(0.8f);
 }
 
