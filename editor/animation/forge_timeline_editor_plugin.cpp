@@ -15,10 +15,9 @@
 
 #include "forge_timeline_editor_plugin.h"
 
+#include "core/config/project_settings.h"
 #include "core/io/dir_access.h"
 #include "core/io/resource_loader.h"
-#include "core/os/os.h"
-#include "core/project/project_settings.h"
 #include "editor/editor_data.h"
 #include "editor/editor_interface.h"
 #include "editor/editor_undo_redo_manager.h"
