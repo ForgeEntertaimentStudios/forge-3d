@@ -41,9 +41,9 @@ void ForgeTimeline::_bind_methods() {
 }
 
 ForgeTimeline::ForgeTimeline() {
-	clip_contents = true;
-	focus_mode = Control::FOCUS_ALL;
-	gui_input.connect(callable_mp(this, &ForgeTimeline::_on_gui_input));
+	set_clip_contents(true);
+	set_focus_mode(Control::FOCUS_ALL);
+	connect("gui_input", callable_mp(this, &ForgeTimeline::_on_gui_input));
 }
 
 ForgeTimeline::~ForgeTimeline() {
@@ -200,7 +200,7 @@ void ForgeTimeline::_build_rows() {
 			row.expanded = false;
 			row_index = rows.size();
 			rows.push_back(row);
-			row_by_path.set(key, row_index);
+			row_by_path.insert(key, row_index);
 		}
 
 		ObjectRow &row = rows.write[row_index];
@@ -225,8 +225,8 @@ void ForgeTimeline::_build_rows() {
 		}
 
 		row.channels.write[channel_index].track_indices.push_back(i);
-		track_row.set(i, row_index);
-		track_channel.set(i, channel_index);
+		track_row.insert(i, row_index);
+		track_channel.insert(i, channel_index);
 	}
 }
 
@@ -287,7 +287,7 @@ int ForgeTimeline::_key_at(int p_track, float p_x) const {
 	const int key_count = animation->track_get_key_count(p_track);
 	for (int k = 0; k < key_count; k++) {
 		float x = _time_to_x(animation->track_get_key_time(p_track, k));
-		float d = ABS(x - p_x);
+		float d = Math::abs(x - p_x);
 		if (d < best_distance) {
 			best_distance = d;
 			best = k;
