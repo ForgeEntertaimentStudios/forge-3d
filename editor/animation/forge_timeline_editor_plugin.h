@@ -20,8 +20,6 @@
 
 class AnimationPlayer;
 class Button;
-class EditorFileDialog;
-class EditorFileSystem;
 class Label;
 class VBoxContainer;
 
@@ -43,18 +41,13 @@ private:
 	VBoxContainer *panel = nullptr;
 	ForgeTimeline *timeline = nullptr;
 	Button *insert_key_button = nullptr;
-	Button *import_model_button = nullptr;
 	Label *status_label = nullptr;
-	EditorFileDialog *import_dialog = nullptr;
 
 	AnimationPlayer *player = nullptr;
 	Ref<Animation> current_animation;
 
 	void _update_buttons();
 	void _on_insert_key_pressed();
-	void _on_import_model_pressed();
-	void _on_import_file_selected(const String &p_path);
-	void _on_selection_changed();
 	void _insert_keyframe(int p_track, double p_time);
 
 public:

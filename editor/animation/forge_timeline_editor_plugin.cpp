@@ -43,12 +43,6 @@ ForgeTimelineEditorPlugin::ForgeTimelineEditorPlugin() {
 	insert_key_button->connect("pressed", callable_mp(this, &ForgeTimelineEditorPlugin::_on_insert_key_pressed));
 	toolbar->add_child(insert_key_button);
 
-	import_model_button = memnew(Button);
-	import_model_button->set_text(TTR("Import 3D Model"));
-	import_model_button->set_tooltip_text(TTR("Import a 3D model (glTF, OBJ, FBX, Collada) into the current scene."));
-	import_model_button->connect("pressed", callable_mp(this, &ForgeTimelineEditorPlugin::_on_import_model_pressed));
-	toolbar->add_child(import_model_button);
-
 	status_label = memnew(Label);
 	status_label->set_text(TTR("Select an AnimationPlayer to use the timeline."));
 	status_label->set_h_size_flags(Control::SIZE_EXPAND_FILL);
@@ -61,19 +55,6 @@ ForgeTimelineEditorPlugin::ForgeTimelineEditorPlugin() {
 	timeline->set_v_size_flags(Control::SIZE_EXPAND_FILL);
 	timeline->connect("insert_key_requested", callable_mp(this, &ForgeTimelineEditorPlugin::_insert_keyframe));
 	panel->add_child(timeline);
-
-	import_dialog = memnew(EditorFileDialog);
-	import_dialog->set_file_mode(FileDialog::FILE_MODE_OPEN_FILE);
-	import_dialog->set_access(FileDialog::ACCESS_FILESYSTEM);
-	import_dialog->set_title(TTR("Import 3D Model"));
-	import_dialog->add_filter("*.glb, *.gltf ; glTF 2.0");
-	import_dialog->add_filter("*.obj ; Wavefront OBJ");
-	import_dialog->add_filter("*.fbx ; FBX");
-	import_dialog->add_filter("*.dae ; Collada");
-	import_dialog->connect("file_selected", callable_mp(this, &ForgeTimelineEditorPlugin::_on_import_file_selected));
-	panel->add_child(import_dialog);
-
-	EditorInterface::get_singleton()->get_selection()->connect("selection_changed", callable_mp(this, &ForgeTimelineEditorPlugin::_on_selection_changed));
 
 	add_control_to_bottom_panel(panel, "Forge Timeline");
 }
@@ -225,64 +206,3 @@ void ForgeTimelineEditorPlugin::_insert_keyframe(int p_track, double p_time) {
 	timeline->set_time(p_time);
 }
 
-void ForgeTimelineEditorPlugin::_on_import_model_pressed() {
-	import_dialog->popup_centered_ratio(0.8f);
-}
-
-void ForgeTimelineEditorPlugin::_on_import_file_selected(const String &p_path) {
-	Node *scene_root = EditorInterface::get_singleton()->get_edited_scene_root();
-	if (!scene_root) {
-		status_label->set_text(TTR("Open a scene before importing a model."));
-		return;
-	}
-
-	// Models picked from shared storage must be copied into the project so
-	// the engine's import pipeline can process them.
-	const String res_dir = "res://models";
-	const String abs_dir = ProjectSettings::get_singleton()->globalize_path(res_dir);
-	Error err = DirAccess::make_dir_recursive_absolute(abs_dir);
-	if (err != OK && err != ERR_ALREADY_EXISTS) {
-		status_label->set_text(TTR("Could not create the models folder."));
-		return;
-	}
-
-	const String res_path = res_dir.path_join(p_path.get_file());
-	const String abs_path = ProjectSettings::get_singleton()->globalize_path(res_path);
-	err = DirAccess::copy_absolute(p_path, abs_path);
-	if (err != OK) {
-		status_label->set_text(String(TTR("Could not copy: ")) + p_path.get_file());
-		return;
-	}
-
-	EditorFileSystem::get_singleton()->scan();
-
-	Ref<PackedScene> scene = ResourceLoader::load(res_path, "PackedScene", ResourceLoader::CACHE_MODE_REUSE);
-	if (scene.is_null()) {
-		// The import may still be running; the file is already in the project
-		// and can be instanced from the FileSystem dock once it finishes.
-		status_label->set_text(TTR("Model copied to models/. Import in progress..."));
-		return;
-	}
-
-	Node *instance = scene->instantiate();
-	if (!instance) {
-		status_label->set_text(String(TTR("Could not instantiate: ")) + p_path.get_file());
-		return;
-	}
-
-	instance->set_name(p_path.get_file().get_basename());
-
-	EditorUndoRedoManager *undo_redo = EditorInterface::get_singleton()->get_editor_undo_redo();
-	ERR_FAIL_NULL(undo_redo);
-
-	undo_redo->create_action(TTR("Import 3D Model"));
-	undo_redo->add_do_method(scene_root, "add_child", instance);
-	undo_redo->add_undo_method(scene_root, "remove_child", instance);
-	undo_redo->add_do_method(instance, "set_owner", scene_root);
-	undo_redo->commit_action();
-
-	EditorInterface::get_singleton()->get_selection()->clear();
-	EditorInterface::get_singleton()->get_selection()->add_node(instance);
-
-	status_label->set_text(String(TTR("Imported: ")) + p_path.get_file());
-}
