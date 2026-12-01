@@ -266,8 +266,9 @@ private:
 
 	VBoxContainer *top_right_vbox = nullptr;
 	VBoxContainer *bottom_center_vbox = nullptr;
-	ViewportNavigationControl *position_control = nullptr;
-	ViewportNavigationControl *look_control = nullptr;
+	// FORGE 3D: replaces the two on-screen virtual joysticks with a single
+	// full-surface orbit gesture for touch navigation.
+	ViewportNavigationControl *orbit_control = nullptr;
 	ViewportRotationControl *rotation_control = nullptr;
 	Ref<Gradient> frame_time_gradient;
 	PanelContainer *frame_time_panel = nullptr;
@@ -1080,12 +1081,20 @@ public:
 class ViewportNavigationControl : public Control {
 	GDCLASS(ViewportNavigationControl, Control);
 
+public:
+	enum VisibilityMode {
+		VISIBILITY_ALWAYS,
+		VISIBILITY_TOUCH_ONLY,
+	};
+
+private:
 	Node3DEditorViewport *viewport = nullptr;
 	Vector2i focused_mouse_start;
 	Vector2 focused_pos;
 	bool hovered = false;
 	int focused_index = -1;
 	View3DController::NavigationMode nav_mode = View3DController::NavigationMode::NAV_MODE_NONE;
+	VisibilityMode visibility_mode = VISIBILITY_ALWAYS;
 
 	const float AXIS_CIRCLE_RADIUS = 30.0f * EDSCALE;
 
@@ -1100,4 +1109,5 @@ protected:
 public:
 	void set_navigation_mode(View3DController::NavigationMode p_nav_mode);
 	void set_viewport(Node3DEditorViewport *p_viewport);
+	void set_visibility_mode(VisibilityMode p_mode);
 };

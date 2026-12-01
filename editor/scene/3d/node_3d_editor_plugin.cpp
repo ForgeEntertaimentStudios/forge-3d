@@ -165,6 +165,10 @@ void ViewportNavigationControl::_draw() {
 	if (nav_mode == View3DController::NAV_MODE_NONE) {
 		return;
 	}
+	// FORGE 3D: the orbit layer is an invisible gesture surface.
+	if (visibility_mode == VISIBILITY_TOUCH_ONLY) {
+		return;
+	}
 
 	Vector2 center = get_size() / 2.0;
 	float radius = get_size().x / 2.0;
@@ -188,6 +192,12 @@ void ViewportNavigationControl::_process_click(int p_index, Vector2 p_position, 
 		return;
 	}
 	if (p_pressed) {
+		if (visibility_mode == VISIBILITY_TOUCH_ONLY) {
+			// FORGE 3D: any touch inside the viewport starts an orbit gesture.
+			focused_pos = p_position;
+			focused_index = p_index;
+			return;
+		}
 		if (p_position.distance_to(get_size() / 2.0) < get_size().x / 2.0) {
 			focused_pos = p_position;
 			focused_index = p_index;
@@ -204,6 +214,15 @@ void ViewportNavigationControl::_process_click(int p_index, Vector2 p_position, 
 
 void ViewportNavigationControl::_process_drag(int p_index, Vector2 p_position, Vector2 p_relative_position) {
 	if (focused_index == p_index) {
+		if (visibility_mode == VISIBILITY_TOUCH_ONLY) {
+			// FORGE 3D: orbit gesture. The finger movement is directly
+			// translated into an orbit of the editor camera, so the whole
+			// viewport can be used to rotate around the current focus.
+			if (viewport && viewport->view_3d_controller) {
+				viewport->view_3d_controller->cursor_orbit(nullptr, p_relative_position);
+			}
+			return;
+		}
 		if (Input::get_singleton()->get_mouse_mode() == Input::MouseMode::MOUSE_MODE_VISIBLE) {
 			Input::get_singleton()->set_mouse_mode(Input::MouseMode::MOUSE_MODE_CAPTURED);
 			focused_mouse_start = p_position;
@@ -214,15 +233,19 @@ void ViewportNavigationControl::_process_drag(int p_index, Vector2 p_position, V
 }
 
 void ViewportNavigationControl::gui_input(const Ref<InputEvent> &p_event) {
-	// Mouse events
-	const Ref<InputEventMouseButton> mouse_button = p_event;
-	if (mouse_button.is_valid() && mouse_button->get_button_index() == MouseButton::LEFT) {
-		_process_click(100, mouse_button->get_position(), mouse_button->is_pressed());
-	}
+	// FORGE 3D: in touch-only mode the mouse keeps its regular behaviour in
+	// the viewport, so it is not consumed here.
+	if (visibility_mode != VISIBILITY_TOUCH_ONLY) {
+		// Mouse events
+		const Ref<InputEventMouseButton> mouse_button = p_event;
+		if (mouse_button.is_valid() && mouse_button->get_button_index() == MouseButton::LEFT) {
+			_process_click(100, mouse_button->get_position(), mouse_button->is_pressed());
+		}
 
-	const Ref<InputEventMouseMotion> mouse_motion = p_event;
-	if (mouse_motion.is_valid()) {
-		_process_drag(100, mouse_motion->get_global_position(), viewport->view_3d_controller->get_warped_mouse_motion(mouse_motion, viewport->surface->get_global_rect()));
+		const Ref<InputEventMouseMotion> mouse_motion = p_event;
+		if (mouse_motion.is_valid()) {
+			_process_drag(100, mouse_motion->get_global_position(), viewport->view_3d_controller->get_warped_mouse_motion(mouse_motion, viewport->surface->get_global_rect()));
+		}
 	}
 
 	// Touch events
@@ -298,6 +321,10 @@ void ViewportNavigationControl::set_navigation_mode(View3DController::Navigation
 
 void ViewportNavigationControl::set_viewport(Node3DEditorViewport *p_viewport) {
 	viewport = p_viewport;
+}
+
+void ViewportNavigationControl::set_visibility_mode(VisibilityMode p_mode) {
+	visibility_mode = p_mode;
 }
 
 void ViewportRotationControl::_notification(int p_what) {
@@ -569,8 +596,9 @@ void Node3DEditorViewport::_update_navigation_controls_visibility() {
 	rotation_control->set_visible(show_viewport_rotation_gizmo);
 
 	bool show_viewport_navigation_gizmo = EDITOR_GET("editors/3d/navigation/show_viewport_navigation_gizmo") && (!previewing_cinema && !previewing_camera);
-	position_control->set_visible(show_viewport_navigation_gizmo);
-	look_control->set_visible(show_viewport_navigation_gizmo);
+	// FORGE 3D: the orbit control is an invisible gesture layer, it stays
+	// active whenever the viewport is interactive.
+	orbit_control->set_visible(show_viewport_navigation_gizmo);
 }
 
 bool Node3DEditorViewport::_is_rotation_arc_visible() const {
@@ -3060,8 +3088,7 @@ void Node3DEditorViewport::_cursor_interpolated() {
 
 	update_transform_gizmo_view();
 	rotation_control->queue_redraw();
-	position_control->queue_redraw();
-	look_control->queue_redraw();
+	orbit_control->queue_redraw();
 	surface->queue_redraw();
 	spatial_editor->update_grid();
 }
@@ -7032,27 +7059,20 @@ Node3DEditorViewport::Node3DEditorViewport(Node3DEditor *p_spatial_editor, int p
 
 	const int navigation_control_size = 150;
 
-	position_control = memnew(ViewportNavigationControl);
-	position_control->set_navigation_mode(View3DController::NAV_MODE_MOVE);
-	position_control->set_custom_minimum_size(Size2(navigation_control_size, navigation_control_size) * EDSCALE);
-	position_control->set_h_size_flags(SIZE_SHRINK_END);
-	position_control->set_anchor_and_offset(SIDE_LEFT, ANCHOR_BEGIN, 0);
-	position_control->set_anchor_and_offset(SIDE_TOP, ANCHOR_END, -navigation_control_size * EDSCALE);
-	position_control->set_anchor_and_offset(SIDE_RIGHT, ANCHOR_BEGIN, navigation_control_size * EDSCALE);
-	position_control->set_anchor_and_offset(SIDE_BOTTOM, ANCHOR_END, 0);
-	position_control->set_viewport(this);
-	surface->add_child(position_control);
+	// FORGE 3D: the two on-screen virtual joysticks (move + look) have been
+	// removed. They crowded the small touch viewport and made the 3D editor
+	// unusable on phones/tablets. Camera navigation is now handled by a
+	// single full-surface orbit gesture (see `orbit_control` below).
 
-	look_control = memnew(ViewportNavigationControl);
-	look_control->set_navigation_mode(View3DController::NAV_MODE_LOOK);
-	look_control->set_custom_minimum_size(Size2(navigation_control_size, navigation_control_size) * EDSCALE);
-	look_control->set_h_size_flags(SIZE_SHRINK_END);
-	look_control->set_anchor_and_offset(SIDE_LEFT, ANCHOR_END, -navigation_control_size * EDSCALE);
-	look_control->set_anchor_and_offset(SIDE_TOP, ANCHOR_END, -navigation_control_size * EDSCALE);
-	look_control->set_anchor_and_offset(SIDE_RIGHT, ANCHOR_END, 0);
-	look_control->set_anchor_and_offset(SIDE_BOTTOM, ANCHOR_END, 0);
-	look_control->set_viewport(this);
-	surface->add_child(look_control);
+	orbit_control = memnew(ViewportNavigationControl);
+	orbit_control->set_navigation_mode(View3DController::NAV_MODE_ORBIT);
+	orbit_control->set_anchors_preset(Control::PRESET_FULL_RECT);
+	// FORGE 3D: let the touch drag reach this control while keeping the
+	// regular mouse behaviour of the viewport untouched.
+	orbit_control->set_mouse_filter(Control::MOUSE_FILTER_PASS);
+	orbit_control->set_viewport(this);
+	orbit_control->set_visibility_mode(ViewportNavigationControl::VISIBILITY_TOUCH_ONLY);
+	surface->add_child(orbit_control);
 
 	rotation_control = memnew(ViewportRotationControl);
 	rotation_control->set_custom_minimum_size(Size2(80, 80) * EDSCALE);

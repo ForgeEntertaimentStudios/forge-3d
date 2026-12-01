@@ -15,8 +15,8 @@
 
 #pragma once
 
-#include "scene/animation/animation.h"
 #include "scene/gui/control.h"
+#include "scene/resources/animation.h"
 
 class Node;
 
@@ -80,6 +80,7 @@ private:
 	int selected_key = -1;
 	int hover_track = -1;
 	int hover_key = -1;
+	int insert_track = -1;
 
 	bool dragging_playhead = false;
 	bool dragging_scroll = false;
@@ -132,7 +133,17 @@ public:
 	int get_selected_track() const { return selected_track; }
 	int get_selected_key() const { return selected_key; }
 
+	// Track that will receive the next inserted keyframe. When negative the
+	// currently selected track is used instead.
+	void set_insert_track(int p_track);
+	int get_insert_track() const { return insert_track; }
+
 	void clear_selection();
+
+	// Inserts a keyframe on the selected track at the current playhead time.
+	// Emits `insert_key_requested` so the host editor can apply the change
+	// through its own undo/redo aware code path.
+	void _insert_keyframe();
 
 	// Rebuilds the grouped rows from the current animation.
 	void refresh();

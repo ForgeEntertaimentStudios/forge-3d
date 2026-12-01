@@ -31,6 +31,8 @@ void ForgeTimeline::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("get_pixels_per_second"), &ForgeTimeline::get_pixels_per_second);
 	ClassDB::bind_method(D_METHOD("refresh"), &ForgeTimeline::refresh);
 	ClassDB::bind_method(D_METHOD("clear_selection"), &ForgeTimeline::clear_selection);
+	ClassDB::bind_method(D_METHOD("set_insert_track", "track"), &ForgeTimeline::set_insert_track);
+	ClassDB::bind_method(D_METHOD("get_insert_track"), &ForgeTimeline::get_insert_track);
 
 	ADD_SIGNAL(MethodInfo("keyframe_selected", PropertyInfo(Variant::INT, "track"), PropertyInfo(Variant::INT, "key")));
 	ADD_SIGNAL(MethodInfo("playhead_changed", PropertyInfo(Variant::FLOAT, "time")));
@@ -44,6 +46,29 @@ ForgeTimeline::ForgeTimeline() {
 }
 
 ForgeTimeline::~ForgeTimeline() {
+}
+
+void ForgeTimeline::set_insert_track(int p_track) {
+	insert_track = p_track;
+	queue_redraw();
+}
+
+void ForgeTimeline::_insert_keyframe() {
+	if (animation.is_null()) {
+		return;
+	}
+
+	int track = insert_track;
+	if (track < 0) {
+		track = selected_track;
+	}
+	if (track < 0 || track >= animation->get_track_count()) {
+		return;
+	}
+
+	// Ask the host editor to apply the insertion: it knows how to route the
+	// change through undo/redo and how to refresh the scene preview.
+	emit_signal(SNAME("insert_key_requested"), track, time);
 }
 
 void ForgeTimeline::set_animation(const Ref<Animation> &p_animation, Node *p_root) {
