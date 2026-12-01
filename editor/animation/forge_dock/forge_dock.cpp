@@ -281,6 +281,13 @@ void ForgeAnimationDock::_on_transport_loop_toggled(bool p_loop) {
 	transport->set_loop(p_loop);
 }
 
+void ForgeAnimationDock::edit(AnimationPlayer *p_player) {
+	if (player != p_player) {
+		player = p_player;
+		_update_current_animation();
+	}
+}
+
 ForgeAnimationDockPlugin::ForgeAnimationDockPlugin() {
 	dock = memnew(ForgeAnimationDock);
 	EditorDockManager::get_singleton()->add_dock(dock);
