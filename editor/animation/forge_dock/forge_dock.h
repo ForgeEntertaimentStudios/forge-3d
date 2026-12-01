@@ -19,6 +19,7 @@
 #include "editor/animation/forge_dock/forge_track_list.h"
 #include "editor/animation/forge_dock/forge_transport_bar.h"
 #include "editor/docks/editor_dock.h"
+#include "editor/plugins/editor_plugin.h"
 
 class AnimationPlayer;
 class Button;
