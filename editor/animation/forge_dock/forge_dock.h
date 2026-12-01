@@ -15,6 +15,7 @@
 
 #pragma once
 
+#include "editor/animation/forge_dock/forge_head_ruler.h"
 #include "editor/animation/forge_dock/forge_keyframe_area.h"
 #include "editor/animation/forge_dock/forge_track_list.h"
 #include "editor/animation/forge_dock/forge_transport_bar.h"
