@@ -15,7 +15,7 @@
 
 #include "forge_track_list.h"
 
-#include "core/math/node_path.h"
+#include "core/string/node_path.h"
 #include "core/string/ustring.h"
 #include "core/templates/hash_map.h"
 #include "scene/resources/animation.h"
