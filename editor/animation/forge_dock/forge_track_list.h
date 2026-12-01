@@ -2,6 +2,8 @@
 
 #include "scene/gui/control.h"
 
+class Animation;
+
 /**
  * ForgeTrackList — Fase 1
  *
