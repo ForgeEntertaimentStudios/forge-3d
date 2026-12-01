@@ -218,7 +218,7 @@ void ViewportNavigationControl::_process_drag(int p_index, Vector2 p_position, V
 			// FORGE 3D: orbit gesture. The finger movement is directly
 			// translated into an orbit of the editor camera, so the whole
 			// viewport can be used to rotate around the current focus.
-			if (viewport && viewport->view_3d_controller) {
+			if (viewport && viewport->view_3d_controller.is_valid()) {
 				viewport->view_3d_controller->cursor_orbit(nullptr, p_relative_position);
 			}
 			return;
