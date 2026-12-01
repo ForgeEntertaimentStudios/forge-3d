@@ -2,6 +2,8 @@
 
 #include "scene/gui/control.h"
 
+class Animation;
+
 /**
  * ForgeKeyframeArea — Fase 1
  *

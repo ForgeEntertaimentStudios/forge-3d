@@ -108,10 +108,6 @@ void ForgeTimelineEditorPlugin::_update_buttons() {
 	}
 }
 
-void ForgeTimelineEditorPlugin::_on_selection_changed() {
-	_update_buttons();
-}
-
 void ForgeTimelineEditorPlugin::_on_insert_key_pressed() {
 	if (timeline) {
 		timeline->_insert_keyframe();
