@@ -20,6 +20,7 @@
 #include "editor/animation/forge_dock/forge_transport_bar.h"
 #include "editor/docks/editor_dock.h"
 
+class AnimationPlayer;
 class Button;
 class ForgeHeadRuler;
 class ForgePlayheadLayer;
