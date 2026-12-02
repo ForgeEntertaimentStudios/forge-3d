@@ -130,6 +130,11 @@ jobs:
           if [ -n "$AAPT" ]; then
             "$AAPT" dump badging "$APK" | grep -E "^package:|^application-label:|^native-code:"
           fi
+          # Renombrar siempre como Forge 3D <version>.apk (estable, sin debug/experimental).
+          FORGE_VER=$(grep -E '^#define FORGE3D_VERSION_MAJOR' core/version.h | awk '{print $3}')
+          FORGE_VER="$FORGE_VER.$(grep -E '^#define FORGE3D_VERSION_MINOR' core/version.h | awk '{print $3}').$(grep -E '^#define FORGE3D_VERSION_PATCH' core/version.h | awk '{print $3}')"
+          mv "$APK" "bin/android_editor_builds/Forge 3D $FORGE_VER.apk"
+          ls -lh "bin/android_editor_builds/Forge 3D $FORGE_VER.apk"
 
       - name: Upload release APK
         uses: actions/upload-artifact@v7
