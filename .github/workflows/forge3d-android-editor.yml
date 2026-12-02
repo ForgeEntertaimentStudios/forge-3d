@@ -140,7 +140,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: forge3d-android-editor-release-arm64
-          path: bin/android_editor_builds/*-release*.apk
+          path: bin/android_editor_builds/*.apk
           if-no-files-found: error
           retention-days: 30
 
