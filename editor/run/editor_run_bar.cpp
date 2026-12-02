@@ -719,9 +719,10 @@ EditorRunBar::EditorRunBar() {
 	main_hbox->add_child(write_movie_panel);
 
 	write_movie_button = memnew(MenuButton);
+	write_movie_button->set_text(TTR("Renderizar"));
 	PopupMenu *write_movie_popup = write_movie_button->get_popup();
-	write_movie_popup->add_check_item(TTRC("Enable Movie Maker Mode"), MOVIE_MAKER_TOGGLE);
-	write_movie_popup->add_item(TTRC("Open Movie Maker Settings..."), MOVIE_MAKER_OPEN_SETTINGS);
+	write_movie_popup->add_check_item(TTRC("Movie Maker (estable)"), MOVIE_MAKER_TOGGLE);
+	write_movie_popup->add_item(TTRC("Google Filament (próximamente)"), MOVIE_MAKER_OPEN_SETTINGS);
 	write_movie_popup->connect(SceneStringName(id_pressed), callable_mp(this, &EditorRunBar::_movie_maker_item_pressed));
 
 	write_movie_panel->add_child(write_movie_button);

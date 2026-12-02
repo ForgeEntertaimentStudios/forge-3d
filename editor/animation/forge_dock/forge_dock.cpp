@@ -33,38 +33,56 @@
 #include "scene/gui/label.h"
 #include "scene/resources/packed_scene.h"
 
+// ---------------------------------------------------------------------------
+// Construcción del dock: diseño limpio en dos filas.
+//   Fila 1: transporte (izquierda) + estado (derecha).
+//   Fila 2: [lista de pistas | regla+keyframes] en un solo HBox.
+// ---------------------------------------------------------------------------
 ForgeAnimationDock::ForgeAnimationDock() {
 	set_title("Línea de tiempo");
 	set_default_slot(EditorDock::DOCK_SLOT_BOTTOM);
 	set_available_layouts(EditorDock::DOCK_LAYOUT_HORIZONTAL | EditorDock::DOCK_LAYOUT_FLOATING);
 
 	VBoxContainer *root = memnew(VBoxContainer);
+	root->add_theme_constant_override("separation", 4);
 	add_child(root);
 
-	// Pieza 1: barra de transporte.
-	transport = memnew(ForgeTransportBar);
-	root->add_child(transport);
+	// Fila 1: transporte + estado.
+	HBoxContainer *top = memnew(HBoxContainer);
+	root->add_child(top);
 
-	// Piezas 2-5: regla + (lista | área de keyframes).
+	transport = memnew(ForgeTransportBar);
+	top->add_child(transport);
+
+	status_label = memnew(Label);
+	status_label->set_h_size_flags(Control::SIZE_EXPAND_FILL);
+	status_label->set_vertical_alignment(VerticalAlignment::VERTICAL_ALIGNMENT_CENTER);
+	top->add_child(status_label);
+
+	// Fila 2: cuerpo.
 	body = memnew(HBoxContainer);
+	body->add_theme_constant_override("separation", 2);
 	body->set_v_size_flags(Control::SIZE_EXPAND_FILL);
 	root->add_child(body);
 
+	// Columna izquierda fija: esquina + lista de pistas.
 	left_column = memnew(VBoxContainer);
+	left_column->add_theme_constant_override("separation", 0);
 	body->add_child(left_column);
 
-	// Hueco sobre la lista para alinearla con la regla.
 	Control *corner = memnew(Control);
-	corner->set_custom_minimum_size(Size2(160, 32));
+	corner->set_custom_minimum_size(Size2(170, 34));
 	left_column->add_child(corner);
 
 	track_list = memnew(ForgeTrackList);
-	track_list->set_custom_minimum_size(Size2(160, 180));
+	track_list->set_custom_minimum_size(Size2(170, 160));
 	track_list->set_v_size_flags(Control::SIZE_EXPAND_FILL);
 	track_list->connect("row_toggled", callable_mp(this, &ForgeAnimationDock::_on_row_toggled));
 	left_column->add_child(track_list);
 
+	// Columna derecha: regla + área de keyframes alineadas.
 	right_column = memnew(VBoxContainer);
+	right_column->add_theme_constant_override("separation", 0);
 	right_column->set_h_size_flags(Control::SIZE_EXPAND_FILL);
 	right_column->set_v_size_flags(Control::SIZE_EXPAND_FILL);
 	body->add_child(right_column);
@@ -74,14 +92,12 @@ ForgeAnimationDock::ForgeAnimationDock() {
 	right_column->add_child(ruler);
 
 	keyframe_area = memnew(ForgeKeyframeArea);
-	keyframe_area->set_custom_minimum_size(Size2(0, 180));
+	keyframe_area->set_custom_minimum_size(Size2(0, 160));
 	keyframe_area->set_v_size_flags(Control::SIZE_EXPAND_FILL);
 	keyframe_area->connect("view_changed", callable_mp(this, &ForgeAnimationDock::_on_view_changed));
 	right_column->add_child(keyframe_area);
 
-	status_label = memnew(Label);
-	root->add_child(status_label);
-
+	// Conexiones del transporte.
 	transport->connect("play_toggled", callable_mp(this, &ForgeAnimationDock::_on_transport_play_toggled));
 	transport->connect("step", callable_mp(this, &ForgeAnimationDock::_on_transport_step));
 	transport->connect("loop_toggled", callable_mp(this, &ForgeAnimationDock::_on_transport_loop_toggled));
@@ -90,6 +106,9 @@ ForgeAnimationDock::ForgeAnimationDock() {
 	EditorInterface::get_singleton()->get_selection()->connect("selection_changed", callable_mp(this, &ForgeAnimationDock::_on_selection_changed));
 }
 
+// ---------------------------------------------------------------------------
+// Auto-vinculación: busca o crea el AnimationPlayer de la escena.
+// ---------------------------------------------------------------------------
 void ForgeAnimationDock::_ensure_player() {
 	if (player && player->is_inside_tree()) {
 		return;
@@ -100,7 +119,6 @@ void ForgeAnimationDock::_ensure_player() {
 		return;
 	}
 
-	// Buscar un AnimationPlayer existente en la escena.
 	AnimationPlayer *found = nullptr;
 	List<Node *> stack;
 	stack.push_back(scene_root);
@@ -118,7 +136,6 @@ void ForgeAnimationDock::_ensure_player() {
 	}
 
 	if (!found) {
-		// No hay ninguno: crearlo y vincularlo automáticamente.
 		AnimationPlayer *ap = memnew(AnimationPlayer);
 		ap->set_name("AnimationPlayer");
 		scene_root->add_child(ap);
@@ -141,28 +158,27 @@ void ForgeAnimationDock::_update_current_animation() {
 		LocalVector<StringName> anims;
 		player->get_animation_list(&anims);
 		if (anims.is_empty()) {
-			// Crear una animación vacía para empezar a trabajar.
 			Ref<Animation> anim;
 			anim.instantiate();
 			anim->set_length(1.0);
 			Ref<AnimationLibrary> lib;
-		lib.instantiate();
-		lib->add_animation("nueva_animacion", anim);
-		player->add_animation_library("", lib);
-		current_anim_name = "nueva_animacion";
-		current_anim = anim;
+			lib.instantiate();
+			lib->add_animation("nueva_animacion", anim);
+			player->add_animation_library("", lib);
+			current_anim_name = "nueva_animacion";
+			current_anim = anim;
 		} else {
 			current_anim_name = anims[0];
 			current_anim = player->get_animation(anims[0]);
 		}
 	}
 
+	const double len = current_anim.is_valid() ? current_anim->get_length() : 1.0;
 	track_list->set_animation(current_anim);
 	keyframe_area->set_animation(current_anim);
-	ruler->set_length(current_anim.is_valid() ? current_anim->get_length() : 1.0);
-	keyframe_area->set_length(current_anim.is_valid() ? current_anim->get_length() : 1.0);
+	ruler->set_length(len);
+	keyframe_area->set_length(len);
 
-	// Tracks visibles (los canales expandidos los controla la lista).
 	Vector<int> tracks;
 	if (current_anim.is_valid()) {
 		for (int i = 0; i < current_anim->get_track_count(); i++) {
@@ -179,14 +195,14 @@ void ForgeAnimationDock::_update_status() {
 		return;
 	}
 	if (current_anim.is_valid()) {
-		status_label->set_text(vformat(TTR("Animación: %d pistas"), current_anim->get_track_count()));
+		status_label->set_text(vformat(TTR("%d pistas"), current_anim->get_track_count()));
 	} else {
 		status_label->set_text(TTR("Sin animación."));
 	}
 }
 
 void ForgeAnimationDock::_set_time(double p_time, bool p_snap) {
-	const double fps = current_anim.is_valid() ? current_anim->get_step() : 30.0;
+	const double fps = current_anim.is_valid() && current_anim->get_step() > 0.0 ? current_anim->get_step() : 30.0;
 	const double max_len = current_anim.is_valid() ? current_anim->get_length() : 1.0;
 	time = CLAMP(p_time, 0.0, MAX(max_len, 0.001));
 	if (p_snap && fps > 0.0) {
@@ -194,7 +210,7 @@ void ForgeAnimationDock::_set_time(double p_time, bool p_snap) {
 	}
 	ruler->set_time(time);
 	if (player && current_anim.is_valid()) {
-		player->seek(time, true); // true = actualizar la escena al instante.
+		player->seek(time, true);
 	}
 	transport->set_time_text(String::num(time, 2) + " s");
 }
@@ -209,11 +225,7 @@ void ForgeAnimationDock::_on_view_changed(float p_pps, float p_scroll) {
 }
 
 void ForgeAnimationDock::_on_row_toggled(int p_row) {
-	// Fase 1: la lista gestiona su propio expandir/colapsar.
-	// Sincronizar los tracks visibles del área de keyframes.
 	Vector<int> tracks;
-	// Reconstruir desde el estado de la lista.
-	// (Simple: mostrar todas las pistas; la alineación fina llega en Fase 2.)
 	if (current_anim.is_valid()) {
 		for (int i = 0; i < current_anim->get_track_count(); i++) {
 			tracks.push_back(i);
@@ -223,7 +235,6 @@ void ForgeAnimationDock::_on_row_toggled(int p_row) {
 }
 
 void ForgeAnimationDock::_on_selection_changed() {
-	// Mantener el player vinculado aunque la selección cambie.
 	if (!player || !player->is_inside_tree()) {
 		_ensure_player();
 	}
@@ -236,10 +247,9 @@ void ForgeAnimationDock::_notification(int p_what) {
 			_auto_link_player();
 		} break;
 		case NOTIFICATION_PROCESS: {
-			// Actualizar tiempo/fps durante la reproducción.
-			if (playing && player) {
+			if (playing && player && current_anim.is_valid()) {
 				_set_time(player->get_current_animation_position(), false);
-				double fps = current_anim.is_valid() ? 1.0 / current_anim->get_step() : 30.0;
+				double fps = current_anim->get_step() > 0.0 ? 1.0 / current_anim->get_step() : 30.0;
 				transport->set_fps_text(String::num(Math::round(fps), 0) + " fps");
 			}
 		} break;
@@ -254,7 +264,6 @@ void ForgeAnimationDock::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("_on_transport_loop_toggled", "loop"), &ForgeAnimationDock::_on_transport_loop_toggled);
 }
 
-// Conexiones del transporte (hechas tras la construcción en el editor).
 void ForgeAnimationDock::_on_transport_play_toggled(bool p_playing) {
 	playing = p_playing;
 	transport->set_playing(p_playing);
@@ -288,15 +297,16 @@ void ForgeAnimationDock::edit(AnimationPlayer *p_player) {
 	}
 }
 
+// ---------------------------------------------------------------------------
+// Plugin + menú principal > Herramientas > Importar modelo 3D.
+// ---------------------------------------------------------------------------
 ForgeAnimationDockPlugin::ForgeAnimationDockPlugin() {
 	dock = memnew(ForgeAnimationDock);
 	EditorDockManager::get_singleton()->add_dock(dock);
 
-	// Menú principal > Herramientas > Importar modelo 3D.
 	EditorNode::get_singleton()->add_tool_menu_item(TTR("Importar modelo 3D"), callable_mp_static(&ForgeAnimationDockPlugin::import_model_dialog));
 }
 
-// Diálogo de importación de modelos accesible desde el menú principal.
 void ForgeAnimationDockPlugin::import_model_dialog() {
 	EditorFileDialog *dialog = memnew(EditorFileDialog);
 	dialog->set_file_mode(FileDialog::FILE_MODE_OPEN_FILE);
@@ -315,7 +325,6 @@ void ForgeAnimationDockPlugin::_import_model_selected(const String &p_path) {
 	Node *scene_root = EditorInterface::get_singleton()->get_edited_scene_root();
 	ERR_FAIL_NULL_MSG(scene_root, "Abre una escena antes de importar un modelo.");
 
-	// Copiar el modelo al proyecto para que el importador lo procese.
 	const String res_dir = "res://models";
 	const String abs_dir = ProjectSettings::get_singleton()->globalize_path(res_dir);
 	Error err = DirAccess::make_dir_recursive_absolute(abs_dir);
@@ -329,7 +338,6 @@ void ForgeAnimationDockPlugin::_import_model_selected(const String &p_path) {
 
 	Ref<PackedScene> packed = ResourceLoader::load(res_path, "PackedScene", ResourceLoader::CACHE_MODE_REUSE);
 	if (packed.is_null()) {
-		// La importación puede seguir en curso; el archivo ya está en el proyecto.
 		return;
 	}
 
