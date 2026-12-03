@@ -3,6 +3,8 @@
 #include "scene/gui/box_container.h"
 
 class Animation;
+class Button;
+class Label;
 
 /**
  * ForgeTLTransport — Fase táctil estilo Blender.
@@ -48,6 +50,3 @@ public:
 
 	ForgeTLTransport();
 };
-
-class Button;
-class Label;
