@@ -1,6 +1,6 @@
 #pragma once
 
-#include "scene/gui/control.h"
+#include "scene/gui/box_container.h"
 
 class Animation;
 
