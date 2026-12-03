@@ -5,14 +5,14 @@
 class Animation;
 
 /**
- * ForgeTrackList — Fase 1
+ * ForgeTLTrackList — estilo Blender, táctil.
  *
- * Columna izquierda fija con los nombres de pista agrupados por nodo
- * (posición/rotación/escala como subcanales). Solo lectura en Fase 1.
- * Señal "row_toggled" (int fila) para expandir/colapsar.
+ * Columna izquierda fija: una fila por objeto y subcanales
+ * (Posición / Rotación / Escala) desplegables. Toca la flecha para expandir.
+ * Señal "tracks_changed"() cuando cambia el desplegado.
  */
-class ForgeTrackList : public Control {
-	GDCLASS(ForgeTrackList, Control);
+class ForgeTLTrackList : public Control {
+	GDCLASS(ForgeTLTrackList, Control);
 
 public:
 	struct Channel {
@@ -24,16 +24,16 @@ public:
 		String name;
 		NodePath path;
 		Vector<Channel> channels;
-		bool expanded = false;
+		bool expanded = true;
 	};
 
 private:
 	Vector<Row> rows;
 	Ref<Animation> animation;
-	float row_height = 28.0f;
-	int selected_row = -1;
+	float row_height = 26.0f;
 
-	int _row_at(float p_y) const;
+	int _hit(float p_y, int &r_channel) const;
+	void _rebuild();
 
 protected:
 	void _notification(int p_what);
@@ -45,6 +45,10 @@ public:
 	const Ref<Animation> &get_animation() const { return animation; }
 	void set_row_height(float p_height);
 	void refresh();
+	const Vector<int> &visible_tracks() const { return flat_tracks; }
 
-	ForgeTrackList();
+	ForgeTLTrackList();
+
+private:
+	Vector<int> flat_tracks;
 };

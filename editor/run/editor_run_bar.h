@@ -83,6 +83,7 @@ class EditorRunBar : public MarginContainer {
 	enum MovieMakerMenuItem {
 		MOVIE_MAKER_TOGGLE,
 		MOVIE_MAKER_OPEN_SETTINGS,
+		RENDERER_FILAMENT,
 	};
 	PanelContainer *write_movie_panel = nullptr;
 	MenuButton *write_movie_button = nullptr;

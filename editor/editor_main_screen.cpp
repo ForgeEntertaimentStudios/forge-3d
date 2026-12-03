@@ -243,7 +243,7 @@ bool EditorMainScreen::can_auto_switch_screens() const {
 	// Only allow auto-switching if the selected button is to the left of the Script button.
 	for (int i = 0; i < button_hb->get_child_count(); i++) {
 		Button *button = Object::cast_to<Button>(button_hb->get_child(i));
-		if (button->get_text() == "Script") {
+		if (button->get_text() == "Editor de Shader") {
 			// Selected button is at or after the Script button.
 			return false;
 		}

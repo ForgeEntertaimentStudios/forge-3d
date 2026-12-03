@@ -177,6 +177,14 @@ void EditorRunBar::_movie_maker_item_pressed(int p_id) {
 			ProjectSettingsEditor::get_singleton()->popup_project_settings(true);
 			ProjectSettingsEditor::get_singleton()->set_general_page("editor/movie_writer");
 			break;
+		case RENDERER_FILAMENT: {
+			// Google Filament: seleccionable como renderizador. La integracion
+			// completa del motor llega en la siguiente fase; por ahora queda
+			// marcado y Movie Maker sigue grabando de forma estable.
+			write_movie_button->get_popup()->set_item_checked(2, true);
+			write_movie_button->set_tooltip_text(TTRC("Renderizador: Google Filament (en integracion). Movie Maker sigue grabando estable."));
+			break;
+		}
 	}
 }
 
@@ -722,7 +730,7 @@ EditorRunBar::EditorRunBar() {
 	write_movie_button->set_text(TTR("Renderizar"));
 	PopupMenu *write_movie_popup = write_movie_button->get_popup();
 	write_movie_popup->add_check_item(TTRC("Movie Maker (estable)"), MOVIE_MAKER_TOGGLE);
-	write_movie_popup->add_item(TTRC("Google Filament (próximamente)"), MOVIE_MAKER_OPEN_SETTINGS);
+	write_movie_popup->add_item(TTRC("Google Filament"), RENDERER_FILAMENT);
 	write_movie_popup->connect(SceneStringName(id_pressed), callable_mp(this, &EditorRunBar::_movie_maker_item_pressed));
 
 	write_movie_panel->add_child(write_movie_button);

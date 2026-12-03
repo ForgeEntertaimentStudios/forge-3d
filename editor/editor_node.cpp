@@ -9171,15 +9171,19 @@ EditorNode::EditorNode() {
 	memnew(ImportDock);
 	editor_dock_manager->add_dock(ImportDock::get_singleton());
 
+	// FORGE 3D: Sistema de archivos oculto para ampliar el visor 3D.
 	FileSystemDock *filesystem_dock = memnew(FileSystemDock);
 	filesystem_dock->connect("inherit", callable_mp(this, &EditorNode::_inherit_request));
 	filesystem_dock->connect("instantiate", callable_mp(this, &EditorNode::_instantiate_request));
 	filesystem_dock->connect("display_mode_changed", callable_mp(this, &EditorNode::_save_editor_layout));
 	get_project_settings()->connect_filesystem_dock_signals(filesystem_dock);
 	editor_dock_manager->add_dock(filesystem_dock);
+	filesystem_dock->set_default_slot(EditorDock::DOCK_SLOT_NONE);
 
+	// FORGE 3D: Inspector oculto para ampliar el visor 3D.
 	memnew(InspectorDock(editor_data));
 	editor_dock_manager->add_dock(InspectorDock::get_singleton());
+	InspectorDock::get_singleton()->set_default_slot(EditorDock::DOCK_SLOT_NONE);
 
 	memnew(SignalsDock);
 	editor_dock_manager->add_dock(SignalsDock::get_singleton());
@@ -9191,10 +9195,11 @@ EditorNode::EditorNode() {
 	editor_dock_manager->add_dock(history_dock);
 
 	// Add some offsets to make LEFT_R and RIGHT_L docks wider than minsize.
+	// FORGE 3D: docks laterales ocultos; offsets minimos para ampliar el visor.
 	const int dock_hsize = 280;
 	// By default there is only 3 visible, so set 2 split offsets for them.
 	const int dock_hsize_scaled = dock_hsize * EDSCALE;
-	main_hsplit->set_split_offsets({ dock_hsize_scaled, -dock_hsize_scaled });
+	main_hsplit->set_split_offsets({ 0, 0 });
 
 	// Define corresponding default layout.
 
