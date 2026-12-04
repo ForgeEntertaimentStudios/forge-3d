@@ -72,9 +72,9 @@ void ForgeRenderPanel::_select(Button **p_group, int p_index, int p_count) {
 void ForgeRenderPanel::_refresh_selection_styles() {
 	auto style = [this](Button *b) {
 		if (b->is_pressed()) {
-			b->add_theme_stylebox_override("normal", get_theme_stylebox(SNAME("ButtonPressed"), EditorStringName(EditorStyles)));
+			b->add_theme_style_override("normal", get_theme_stylebox(SNAME("ButtonPressed"), EditorStringName(EditorStyles)));
 		} else {
-			b->add_theme_stylebox_override("normal", get_theme_stylebox(SNAME("ButtonNormal"), EditorStringName(EditorStyles)));
+			b->add_theme_style_override("normal", get_theme_stylebox(SNAME("ButtonNormal"), EditorStringName(EditorStyles)));
 		}
 	};
 	style(engine_buttons[0]);
@@ -88,7 +88,7 @@ void ForgeRenderPanel::_refresh_selection_styles() {
 
 ForgeRenderPanel::ForgeRenderPanel() {
 	// Ancho de hoja: casi pantalla completa, con márgenes cómodos.
-	custom_minimum_size = Size2(560.0f * EDSCALE, 0);
+	set_custom_minimum_size(Size2(560.0f * EDSCALE, 0));
 
 	VBoxContainer *root = memnew(VBoxContainer);
 	root->add_theme_constant_override("separation", 12);
