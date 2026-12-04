@@ -37,6 +37,7 @@
 #include "editor/debugger/script_editor_debugger.h"
 #include "editor/editor_node.h"
 #include "editor/editor_string_names.h"
+#include "editor/forge/forge_render_panel.h"
 #include "editor/export/editor_export_platform.h"
 #include "editor/export/editor_export_preset.h"
 #include "editor/gui/editor_bottom_panel.h"
@@ -185,6 +186,12 @@ void EditorRunBar::_movie_maker_item_pressed(int p_id) {
 			write_movie_button->set_tooltip_text(TTRC("Renderizador: Google Filament (en integracion). Movie Maker sigue grabando estable."));
 			break;
 		}
+	}
+}
+
+void EditorRunBar::_open_render_panel() {
+	if (render_panel) {
+		render_panel->popup_centered_ratio(0.95f);
 	}
 }
 
@@ -726,21 +733,21 @@ EditorRunBar::EditorRunBar() {
 	write_movie_panel = memnew(PanelContainer);
 	main_hbox->add_child(write_movie_panel);
 
+	// FORGE 3D: el boton Renderizar abre la hoja de configuracion de render.
 	write_movie_button = memnew(MenuButton);
 	write_movie_button->set_text(TTR("Renderizar"));
-	PopupMenu *write_movie_popup = write_movie_button->get_popup();
-	write_movie_popup->add_check_item(TTRC("Movie Maker (estable)"), MOVIE_MAKER_TOGGLE);
-	write_movie_popup->add_item(TTRC("Google Filament"), RENDERER_FILAMENT);
-	write_movie_popup->connect(SceneStringName(id_pressed), callable_mp(this, &EditorRunBar::_movie_maker_item_pressed));
+	write_movie_button->set_tooltip_text(TTRC("Configurar y lanzar el render de la animacion."));
+	write_movie_button->set_focus_mode(Control::FOCUS_ACCESSIBILITY);
+	write_movie_button->set_pressed_no_signal(false);
 
 	write_movie_panel->add_child(write_movie_button);
 	write_movie_button->set_theme_type_variation("RunBarButtonMovieMakerDisabled");
-	write_movie_button->set_focus_mode(Control::FOCUS_ACCESSIBILITY);
-	write_movie_button->set_tooltip_text(TTRC("Enable Movie Maker mode.\nThe project will run at stable FPS and the visual and audio output will be recorded to a video file."));
-	write_movie_button->set_accessibility_name(TTRC("Enable Movie Maker Mode"));
 	write_movie_button->set_flat(false);
-	// FORGE 3D: Movie Maker is for game recording, not 3D animation
-	// Keeping disabled and hidden for professional 3D workflow
-	write_movie_button->set_visible(false);
-	write_movie_panel->set_visible(false);
+	write_movie_button->set_accessibility_name(TTRC("Abrir panel de render"));
+
+	// FORGE 3D: hoja de render a pantalla completa.
+	render_panel = memnew(ForgeRenderPanel);
+	render_panel->set_timeline_duration(1.0);
+	add_child(render_panel);
+	write_movie_button->connect("pressed", callable_mp(this, &EditorRunBar::_open_render_panel));
 }

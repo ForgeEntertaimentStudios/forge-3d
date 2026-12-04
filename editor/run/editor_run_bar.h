@@ -87,6 +87,7 @@ class EditorRunBar : public MarginContainer {
 	};
 	PanelContainer *write_movie_panel = nullptr;
 	MenuButton *write_movie_button = nullptr;
+	ForgeRenderPanel *render_panel = nullptr;
 	bool movie_maker_enabled = false;
 
 	RunMode current_mode = RunMode::STOPPED;
@@ -97,6 +98,7 @@ class EditorRunBar : public MarginContainer {
 	void _update_play_buttons();
 
 	void _movie_maker_item_pressed(int p_id);
+	void _open_render_panel();
 	void _write_movie_toggled(bool p_enabled);
 	void _quick_run_selected(const String &p_file_path, int p_menu_item = RunXRModeMenuItem::INVALID);
 
