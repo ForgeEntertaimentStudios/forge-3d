@@ -17,6 +17,7 @@
 
 #include "scene/gui/box_container.h"
 #include "scene/gui/button.h"
+#include "scene/gui/panel_container.h"
 #include "scene/gui/progress_bar.h"
 
 class Label;
