@@ -15,6 +15,7 @@
 
 #pragma once
 
+#include "core/variant/variant.h"
 #include "scene/gui/box_container.h"
 #include "scene/gui/button.h"
 #include "scene/gui/panel_container.h"
@@ -143,3 +144,8 @@ public:
 
 	ForgeRenderPanel();
 };
+
+VARIANT_ENUM_CAST(ForgeRenderPanel::RenderEngine);
+VARIANT_ENUM_CAST(ForgeRenderPanel::Resolution);
+VARIANT_ENUM_CAST(ForgeRenderPanel::Fps);
+VARIANT_ENUM_CAST(ForgeRenderPanel::AntiAliasing);
