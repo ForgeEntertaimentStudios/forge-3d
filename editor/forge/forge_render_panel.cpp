@@ -16,6 +16,9 @@
 #include "forge_render_panel.h"
 
 #include "core/object/callable_mp.h"
+#include "core/object/class_db.h"
+#include "scene/gui/margin_container.h"
+#include "scene/gui/style_box.h"
 #include "core/string/ustring.h"
 #include "editor/editor_string_names.h"
 #include "editor/themes/editor_scale.h"
