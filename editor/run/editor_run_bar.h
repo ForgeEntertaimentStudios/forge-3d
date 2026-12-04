@@ -30,9 +30,12 @@
 
 #pragma once
 
+#include "scene/gui/margin_container.h"
+
+class ForgeRenderPanel;
+
 #include "core/os/process_id.h"
 #include "editor/run/editor_run.h"
-#include "scene/gui/margin_container.h"
 
 class AcceptDialog;
 class Button;
