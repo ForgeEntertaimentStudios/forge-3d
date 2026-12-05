@@ -38,6 +38,7 @@
 #include "editor/editor_node.h"
 #include "editor/editor_string_names.h"
 #include "editor/forge/forge_render_panel.h"
+#include "scene/gui/dialogs.h"
 #include "editor/export/editor_export_platform.h"
 #include "editor/export/editor_export_preset.h"
 #include "editor/gui/editor_bottom_panel.h"
@@ -190,8 +191,8 @@ void EditorRunBar::_movie_maker_item_pressed(int p_id) {
 }
 
 void EditorRunBar::_open_render_panel() {
-	if (render_panel) {
-		render_panel->popup_centered_ratio(0.95f);
+	if (render_dialog) {
+		render_dialog->popup_centered_ratio(0.95f);
 	}
 }
 
@@ -745,9 +746,15 @@ EditorRunBar::EditorRunBar() {
 	write_movie_button->set_flat(false);
 	write_movie_button->set_accessibility_name(TTRC("Abrir panel de render"));
 
-	// FORGE 3D: hoja de render a pantalla completa.
+	// FORGE 3D: hoja de render a pantalla completa (dialogo sin barra de titulo).
+	render_dialog = memnew(AcceptDialog);
+	render_dialog->set_title(TTR("Renderizar"));
+	render_dialog->set_ok_button_text(TTR(""));
+	render_dialog->set_hide_on_ok(true);
+
 	render_panel = memnew(ForgeRenderPanel);
 	render_panel->set_timeline_duration(1.0);
-	add_child(render_panel);
+	render_dialog->add_child(render_panel);
+	add_child(render_dialog);
 	write_movie_button->connect("pressed", callable_mp(this, &EditorRunBar::_open_render_panel));
 }

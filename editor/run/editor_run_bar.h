@@ -90,6 +90,7 @@ class EditorRunBar : public MarginContainer {
 	};
 	PanelContainer *write_movie_panel = nullptr;
 	MenuButton *write_movie_button = nullptr;
+	AcceptDialog *render_dialog = nullptr;
 	ForgeRenderPanel *render_panel = nullptr;
 	bool movie_maker_enabled = false;
 
