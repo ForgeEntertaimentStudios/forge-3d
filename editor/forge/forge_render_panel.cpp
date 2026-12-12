@@ -17,6 +17,7 @@
 
 #include "core/object/callable_mp.h"
 #include "core/object/class_db.h"
+#include "core/os/os.h"
 #include "scene/gui/margin_container.h"
 #include "scene/resources/style_box.h"
 #include "core/string/ustring.h"
@@ -24,7 +25,7 @@
 #include "editor/themes/editor_scale.h"
 #include "scene/gui/label.h"
 
-// Alto mínimo táctil: 48 dp escalado por el tema del editor.
+// Alto minimo tactil: 48 dp escalado por el tema del editor.
 static inline float forge_touch_h() {
 	return 48.0f * EDSCALE;
 }
@@ -87,7 +88,7 @@ void ForgeRenderPanel::_refresh_selection_styles() {
 }
 
 ForgeRenderPanel::ForgeRenderPanel() {
-	// Ancho de hoja: casi pantalla completa, con márgenes cómodos.
+	// Ancho de hoja: casi pantalla completa, con margenes comodos.
 	set_custom_minimum_size(Size2(560.0f * EDSCALE, 0));
 
 	VBoxContainer *root = memnew(VBoxContainer);
@@ -105,7 +106,7 @@ ForgeRenderPanel::ForgeRenderPanel() {
 	content->add_theme_constant_override("separation", 12);
 	margin->add_child(content);
 
-	// 1. Título + cerrar.
+	// 1. Titulo + cerrar.
 	HBoxContainer *title_row = memnew(HBoxContainer);
 	content->add_child(title_row);
 
@@ -132,11 +133,11 @@ ForgeRenderPanel::ForgeRenderPanel() {
 	engine_buttons[1]->connect("pressed", callable_mp(this, &ForgeRenderPanel::_on_engine_selected).bind(1));
 	engine_row->add_child(engine_buttons[0]);
 	engine_row->add_child(engine_buttons[1]);
-	VBoxContainer *engine_group = _make_group(TTR("Motor"), TTR("Estable y rápido"));
+	VBoxContainer *engine_group = _make_group(TTR("Motor"), TTR("Estable y rapido"));
 	engine_group->add_child(engine_row);
 	content->add_child(engine_group);
 
-	// 3. Resolución.
+	// 3. Resolucion.
 	HBoxContainer *res_row = _make_row(TTR("Resolucion"));
 	res_buttons[0] = _make_button("720p", "");
 	res_buttons[1] = _make_button("1080p", "");
@@ -146,7 +147,7 @@ ForgeRenderPanel::ForgeRenderPanel() {
 		res_buttons[i]->connect("pressed", callable_mp(this, &ForgeRenderPanel::_on_resolution_selected).bind(i));
 		res_row->add_child(res_buttons[i]);
 	}
-	VBoxContainer *res_group = _make_group(TTR("Resolución"));
+	VBoxContainer *res_group = _make_group(TTR("Resolucion"));
 	res_group->add_child(res_row);
 	content->add_child(res_group);
 
@@ -208,7 +209,7 @@ ForgeRenderPanel::ForgeRenderPanel() {
 	// 7. Salida.
 	HBoxContainer *out_row = _make_row(TTR("Salida"));
 	output_format_label = memnew(Label);
-	output_format_label->set_text(TTR("MP4 · Películas/Forge3D"));
+	output_format_label->set_text(TTR("MP4 - Peliculas/Forge3D"));
 	output_format_label->set_custom_minimum_size(Size2(150 * EDSCALE, forge_touch_h()));
 	output_format_label->set_vertical_alignment(VerticalAlignment::VERTICAL_ALIGNMENT_CENTER);
 	out_row->add_child(output_format_label);
@@ -220,7 +221,7 @@ ForgeRenderPanel::ForgeRenderPanel() {
 	out_row->add_child(output_dir_label);
 	content->add_child(out_row);
 
-	// 8. Botón grande Renderizar.
+	// 8. Boton grande Renderizar.
 	render_button = _make_button(TTR("Renderizar"), TTR("Iniciar el render."));
 	render_button->set_custom_minimum_size(Size2(0, forge_touch_h() * 1.4f));
 	render_button->add_theme_font_size_override("font_size", int(18 * EDSCALE));
@@ -325,6 +326,28 @@ void ForgeRenderPanel::_on_cancel_pressed() {
 }
 
 void ForgeRenderPanel::_start_render() {
+	// Filament: lanza el render real en la Activity de Android.
+	if (engine == ENGINE_FILAMENT) {
+#ifdef ANDROID_ENABLED
+		int w = 1280, h = 720;
+		switch (resolution) {
+			case RES_720P: w = 1280; h = 720; break;
+			case RES_1080P: w = 1920; h = 1080; break;
+			case RES_1440P: w = 2560; h = 1440; break;
+		}
+		int fps_value = fps == FPS_24 ? 24 : (fps == FPS_30 ? 30 : 60);
+		int msaa = aa == AA_OFF ? 0 : (aa == AA_MSAA_2X ? 2 : 4);
+		int seconds = (int)MAX(range_end - range_start, 1.0);
+		String url = vformat("forgefilament://render?w=%d&h=%d&fps=%d&msaa=%d&seconds=%d", w, h, fps_value, msaa, seconds);
+		OS::get_singleton()->shell_open(url);
+		progress_label->set_text(TTR("Renderizando en Filament..."));
+		return;
+#else
+		progress_label->set_text(TTR("Filament solo esta disponible en Android."));
+		return;
+#endif
+	}
+
 	rendering = true;
 	current_frame = 0;
 
@@ -336,9 +359,7 @@ void ForgeRenderPanel::_start_render() {
 	progress_bar->set_value(0);
 	progress_label->set_text(vformat(TTR("Cuadro %d de %d"), 0, total_frames));
 
-	// TODO(forge): render real.
-	//  - ENGINE_MOVIE_MAKER: usar el pipeline estable existente.
-	//  - ENGINE_FILAMENT: usar modules/forge_filament.
+	// TODO(forge): Movie Maker real: usar el pipeline estable existente.
 	// Por ahora el progreso es simulado para validar la interfaz.
 	_progress_tick();
 }
