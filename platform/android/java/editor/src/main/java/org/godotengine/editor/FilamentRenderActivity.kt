@@ -105,6 +105,7 @@ class FilamentRenderActivity : Activity() {
             val provider = UbershaderProvider(engine)
             val assetLoader = AssetLoader(engine, provider, EntityManager.get())
             val asset = assetLoader.createAsset(readAsset("cube.glb"))
+                ?: throw IllegalStateException("No se pudo cargar cube.glb")
             val resourceLoader = ResourceLoader(engine)
             resourceLoader.loadResources(asset)
             asset.releaseSourceData()
@@ -114,12 +115,12 @@ class FilamentRenderActivity : Activity() {
 
             // Luz direccional
             val lightEntity = EntityManager.get().create()
-            val lightInstance = engine.lightManager.create(lightEntity)
-            engine.lightManager.setType(lightInstance, LightManager.Type.DIRECTIONAL)
-            engine.lightManager.setColor(lightInstance, 0.95f, 0.95f, 0.9f)
-            engine.lightManager.setIntensity(lightInstance, 100000.0f)
-            engine.lightManager.setDirection(lightInstance, 0.3f, -1.0f, -0.4f)
-            engine.lightManager.setShadowCaster(lightInstance, true)
+            LightManager.Builder(LightManager.Type.DIRECTIONAL)
+                .color(0.95f, 0.95f, 0.9f)
+                .intensity(100000.0f)
+                .direction(0.3f, -1.0f, -0.4f)
+                .castShadows(true)
+                .build(engine, lightEntity)
             scene.addEntity(lightEntity)
 
             // Camara
